@@ -1,0 +1,615 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Team Restaurant Pick · Bangkok</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    body { background: #f9fafb; font-family: 'Segoe UI', system-ui, sans-serif; }
+    .card:hover { transform: translateY(-1px); }
+    .modal-bg { backdrop-filter: blur(2px); }
+    .score-excellent { background:#dcfce7; color:#166534; border-color:#86efac; }
+    .score-good      { background:#dbeafe; color:#1e40af; border-color:#93c5fd; }
+    .score-decent    { background:#fef9c3; color:#854d0e; border-color:#fde047; }
+    .score-limited   { background:#f3f4f6; color:#374151; border-color:#d1d5db; }
+    select, button { transition: all 0.15s; }
+    #modal { display:none; }
+    #modal.open { display:flex; }
+  </style>
+</head>
+<body>
+
+<!-- HEADER -->
+<header class="bg-white border-b border-gray-200 sticky top-0 z-30 shadow-sm">
+  <div class="max-w-5xl mx-auto px-4 py-3 flex items-center gap-3 flex-wrap">
+    <span class="text-2xl">🍜</span>
+    <div class="flex-1 min-w-0">
+      <h1 class="text-base font-bold text-gray-900">Team Restaurant Pick · Bangkok</h1>
+      <p class="text-xs text-gray-400">พื้นที่: Siam · Ari · Thonglor · Asok · Phrom Phong &nbsp;|&nbsp; วันที่: 8 มิถุนายน 2569 &nbsp;|&nbsp; ผู้จัดทำ: Patawee Piantham</p>
+    </div>
+    <div class="flex items-center gap-2">
+      <a href="#report" class="text-xs bg-orange-50 text-orange-600 border border-orange-200 px-3 py-1 rounded-full hover:bg-orange-100 hidden sm:block">↓ Report</a>
+      <a href="#explorer" class="text-xs bg-gray-50 text-gray-600 border border-gray-200 px-3 py-1 rounded-full hover:bg-gray-100 hidden sm:block">↓ ค้นหา</a>
+      <span id="result-count" class="text-sm text-gray-500 font-medium"></span>
+    </div>
+  </div>
+  <!-- AREA PILLS ROW inside header -->
+  <div class="max-w-5xl mx-auto px-4 pb-2 flex flex-wrap gap-2 items-center border-t border-gray-100 pt-2">
+    <button onclick="setArea('')" id="area-all"
+      class="area-pill px-3 py-1 rounded-full text-xs font-medium border transition-all bg-gray-800 text-white border-gray-800">
+      🗺️ ทั้งหมด
+    </button>
+    <button onclick="setArea('Siam')" id="area-Siam"
+      class="area-pill px-3 py-1 rounded-full text-xs font-medium border transition-all border-gray-300 text-gray-600 bg-white hover:border-orange-400">
+      🛍️ สยาม
+    </button>
+    <button onclick="setArea('Ari')" id="area-Ari"
+      class="area-pill px-3 py-1 rounded-full text-xs font-medium border transition-all border-gray-300 text-gray-600 bg-white hover:border-orange-400">
+      🌿 อารีย์
+    </button>
+    <button onclick="setArea('Thonglor')" id="area-Thonglor"
+      class="area-pill px-3 py-1 rounded-full text-xs font-medium border transition-all border-gray-300 text-gray-600 bg-white hover:border-orange-400">
+      ✨ ทองหล่อ
+    </button>
+    <button onclick="setArea('Asok')" id="area-Asok"
+      class="area-pill px-3 py-1 rounded-full text-xs font-medium border transition-all border-gray-300 text-gray-600 bg-white hover:border-orange-400">
+      🏙️ อโศก
+    </button>
+    <button onclick="setArea('Phrom Phong')" id="area-Phrom Phong"
+      class="area-pill px-3 py-1 rounded-full text-xs font-medium border transition-all border-gray-300 text-gray-600 bg-white hover:border-orange-400">
+      💎 พร้อมพงษ์
+    </button>
+    <span id="area-count" class="ml-auto text-xs text-gray-400"></span>
+  </div>
+</header>
+
+<!-- ══════════════════════════════════════════════════ REPORT SECTIONS -->
+<div id="report" class="max-w-5xl mx-auto px-4 pt-8 pb-2 space-y-8">
+
+  <!-- 1. OBJECTIVE -->
+  <section class="bg-white border border-gray-200 rounded-2xl p-6 shadow-sm">
+    <h2 class="text-base font-bold text-gray-900 mb-1">1 · วัตถุประสงค์ (Objective)</h2>
+    <p class="text-sm text-gray-500 mb-4">เป้าหมายและคำถามที่ workflow นี้ตอบ</p>
+    <div class="grid md:grid-cols-3 gap-4">
+      <div class="bg-orange-50 rounded-xl p-4"><p class="text-xs font-semibold text-orange-700 uppercase tracking-wide mb-1">ปัญหา</p><p class="text-sm text-gray-700">ทีม 8–12 คน ต้องเลือกร้านอาหารในกรุงเทพฯ ร่วมกัน โดยไม่มีข้อมูลที่เป็นระบบ ทำให้ตัดสินใจยากและใช้เวลานาน</p></div>
+      <div class="bg-blue-50 rounded-xl p-4"><p class="text-xs font-semibold text-blue-700 uppercase tracking-wide mb-1">เป้าหมาย</p><p class="text-sm text-gray-700">สร้าง workflow AI ที่เก็บข้อมูลจากเว็บ → ให้คะแนน → แนะนำร้านที่ดีที่สุด สำหรับกลุ่มใหญ่โดยเฉพาะ</p></div>
+      <div class="bg-green-50 rounded-xl p-4"><p class="text-xs font-semibold text-green-700 uppercase tracking-wide mb-1">คำถามหลัก</p><p class="text-sm text-gray-700">ร้านไหนเหมาะที่สุดสำหรับกลุ่ม 8–12 คน ใน 5 พื้นที่ เมื่อพิจารณา rating, ราคา, การเดินทาง และบรรยากาศ?</p></div>
+    </div>
+    <div class="mt-4 flex flex-wrap gap-2">
+      <span class="text-xs bg-gray-100 text-gray-600 px-3 py-1 rounded-full">68 ร้าน</span>
+      <span class="text-xs bg-gray-100 text-gray-600 px-3 py-1 rounded-full">5 พื้นที่</span>
+      <span class="text-xs bg-gray-100 text-gray-600 px-3 py-1 rounded-full">2 แหล่งข้อมูล</span>
+      <span class="text-xs bg-gray-100 text-gray-600 px-3 py-1 rounded-full">ระบบคะแนน 100 คะแนน</span>
+    </div>
+  </section>
+
+  <!-- 2. WORKFLOW OVERVIEW -->
+  <section class="bg-white border border-gray-200 rounded-2xl p-6 shadow-sm">
+    <h2 class="text-base font-bold text-gray-900 mb-1">2 · Workflow Overview (ภาพรวมขั้นตอน)</h2>
+    <p class="text-sm text-gray-500 mb-5">ขั้นตอนตั้งแต่ scraping → sheets → AI analysis → automation → HTML</p>
+    <div class="relative">
+      <div class="hidden md:block absolute left-[19px] top-6 bottom-6 w-0.5 bg-gray-200"></div>
+      <div class="space-y-4">
+        <div class="flex gap-4 items-start"><div class="w-10 h-10 rounded-full bg-orange-100 text-orange-700 font-bold text-sm flex items-center justify-center flex-shrink-0 z-10">1</div><div class="flex-1 bg-gray-50 rounded-xl p-4"><p class="font-semibold text-sm text-gray-900">Problem Framing</p><p class="text-xs text-gray-500 mt-0.5">กำหนดพื้นที่ (5 ย่าน), กลุ่มเป้าหมาย (8–12 คน), เกณฑ์คะแนน 6 หมวด รวม 100 คะแนน</p></div></div>
+        <div class="flex gap-4 items-start"><div class="w-10 h-10 rounded-full bg-orange-100 text-orange-700 font-bold text-sm flex items-center justify-center flex-shrink-0 z-10">2</div><div class="flex-1 bg-gray-50 rounded-xl p-4"><p class="font-semibold text-sm text-gray-900">Data Collection — Apify</p><p class="text-xs text-gray-500 mt-0.5">ใช้ Apify Google Maps scraper + Wongnai เก็บข้อมูล 68 ร้าน จาก 2 แหล่ง: Google Maps &amp; Wongnai (วงใน)</p></div></div>
+        <div class="flex gap-4 items-start"><div class="w-10 h-10 rounded-full bg-orange-100 text-orange-700 font-bold text-sm flex items-center justify-center flex-shrink-0 z-10">3</div><div class="flex-1 bg-gray-50 rounded-xl p-4"><p class="font-semibold text-sm text-gray-900">Data Storage — Google Sheets</p><p class="text-xs text-gray-500 mt-0.5">เก็บข้อมูล 2 sheets: <b>1_Raw_Data</b> (ข้อมูลดิบ 13 คอลัมน์) และ <b>2_Clean_Scored</b> (ข้อมูล clean + คะแนน 25 คอลัมน์) &nbsp;<a href="https://docs.google.com/spreadsheets/d/12K04T9w4UXgwAbWscICdw2DhV1JGFWYjtkVlOxTSqdw/edit" target="_blank" class="text-orange-500 underline">เปิด Sheets →</a></p></div></div>
+        <div class="flex gap-4 items-start"><div class="w-10 h-10 rounded-full bg-orange-100 text-orange-700 font-bold text-sm flex items-center justify-center flex-shrink-0 z-10">4</div><div class="flex-1 bg-gray-50 rounded-xl p-4"><p class="font-semibold text-sm text-gray-900">Data Cleaning — Claude AI</p><p class="text-xs text-gray-500 mt-0.5">ใช้ Claude normalize food_type, แปลง group_suitable เป็น boolean, extract walking_minutes จาก travel_note, infer parking/private_room จาก notes</p></div></div>
+        <div class="flex gap-4 items-start"><div class="w-10 h-10 rounded-full bg-orange-100 text-orange-700 font-bold text-sm flex items-center justify-center flex-shrink-0 z-10">5</div><div class="flex-1 bg-gray-50 rounded-xl p-4"><p class="font-semibold text-sm text-gray-900">Scoring Model</p><p class="text-xs text-gray-500 mt-0.5">ให้คะแนนร้านตาม 6 หมวด รวม 100 คะแนน ใช้ทั้งใน Google Sheets (2_Clean_Scored) และคำนวณ real-time ใน HTML นี้</p></div></div>
+        <div class="flex gap-4 items-start"><div class="w-10 h-10 rounded-full bg-orange-100 text-orange-700 font-bold text-sm flex items-center justify-center flex-shrink-0 z-10">6</div><div class="flex-1 bg-gray-50 rounded-xl p-4"><p class="font-semibold text-sm text-gray-900">AI Analysis — Claude</p><p class="text-xs text-gray-500 mt-0.5">วิเคราะห์ ranking, insight, trade-off ของร้านอันดับต้น เพื่อสรุป Top 3 Recommendation พร้อมเหตุผล</p></div></div>
+        <div class="flex gap-4 items-start"><div class="w-10 h-10 rounded-full bg-orange-100 text-orange-700 font-bold text-sm flex items-center justify-center flex-shrink-0 z-10">7</div><div class="flex-1 bg-gray-50 rounded-xl p-4"><p class="font-semibold text-sm text-gray-900">Automation — n8n</p><p class="text-xs text-gray-500 mt-0.5">ใช้ n8n เชื่อม Apify → Google Sheets → Claude → HTML output อัตโนมัติ</p></div></div>
+        <div class="flex gap-4 items-start"><div class="w-10 h-10 rounded-full bg-green-100 text-green-700 font-bold text-sm flex items-center justify-center flex-shrink-0 z-10">8</div><div class="flex-1 bg-green-50 border border-green-200 rounded-xl p-4"><p class="font-semibold text-sm text-gray-900">HTML Final Output — หน้านี้</p><p class="text-xs text-gray-500 mt-0.5">Single HTML page แสดง report ครบถ้วน: ranking, recommendation, comparison + ระบบกรอง/เรียงลำดับร้านทั้ง 68 ร้าน</p></div></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 3+4. TOOLS & DATA SOURCES -->
+  <div class="grid md:grid-cols-2 gap-6">
+    <section class="bg-white border border-gray-200 rounded-2xl p-6 shadow-sm">
+      <h2 class="text-base font-bold text-gray-900 mb-4">3 · Tools Used (เครื่องมือที่ใช้)</h2>
+      <div class="space-y-3">
+        <div class="flex items-center gap-3 p-3 bg-gray-50 rounded-xl"><span class="text-xl">🕷️</span><div><p class="text-sm font-semibold text-gray-800">Apify</p><p class="text-xs text-gray-500">Web scraping — Google Maps &amp; Wongnai</p></div></div>
+        <div class="flex items-center gap-3 p-3 bg-gray-50 rounded-xl"><span class="text-xl">📊</span><div><p class="text-sm font-semibold text-gray-800">Google Sheets</p><p class="text-xs text-gray-500">Data storage (Raw + Clean + Scored)</p></div></div>
+        <div class="flex items-center gap-3 p-3 bg-gray-50 rounded-xl"><span class="text-xl">🤖</span><div><p class="text-sm font-semibold text-gray-800">Claude AI</p><p class="text-xs text-gray-500">Data cleaning, scoring, AI analysis</p></div></div>
+        <div class="flex items-center gap-3 p-3 bg-gray-50 rounded-xl"><span class="text-xl">⚙️</span><div><p class="text-sm font-semibold text-gray-800">n8n</p><p class="text-xs text-gray-500">Workflow automation</p></div></div>
+        <div class="flex items-center gap-3 p-3 bg-gray-50 rounded-xl"><span class="text-xl">🌐</span><div><p class="text-sm font-semibold text-gray-800">HTML / CSS / JS</p><p class="text-xs text-gray-500">Single-file output — no framework needed</p></div></div>
+      </div>
+    </section>
+    <section class="bg-white border border-gray-200 rounded-2xl p-6 shadow-sm">
+      <h2 class="text-base font-bold text-gray-900 mb-4">4 · Data Sources (แหล่งข้อมูล)</h2>
+      <div class="space-y-4">
+        <div class="border border-gray-200 rounded-xl p-4">
+          <div class="flex items-center justify-between mb-2"><p class="text-sm font-bold text-gray-800">🗺️ Google Maps</p><span class="text-xs bg-orange-100 text-orange-700 px-2 py-0.5 rounded-full font-medium">Primary</span></div>
+          <p class="text-xs text-gray-500 mb-1">Rating, review count, address, opening hours, price range</p>
+          <p class="text-xs text-gray-400 mb-1">38 ร้าน (IDs 1–39) · scraped via Apify</p>
+          <a href="https://maps.google.com" target="_blank" class="text-xs text-orange-500 underline">maps.google.com →</a>
+        </div>
+        <div class="border border-gray-200 rounded-xl p-4">
+          <div class="flex items-center justify-between mb-2"><p class="text-sm font-bold text-gray-800">🍽️ Wongnai (วงใน)</p><span class="text-xs bg-blue-100 text-blue-700 px-2 py-0.5 rounded-full font-medium">Secondary</span></div>
+          <p class="text-xs text-gray-500 mb-1">Reviews, atmosphere, Thai food context, menu insights</p>
+          <p class="text-xs text-gray-400 mb-1">30 ร้าน (IDs 40–68) · scraped via Apify</p>
+          <a href="https://www.wongnai.com" target="_blank" class="text-xs text-orange-500 underline">wongnai.com →</a>
+        </div>
+        <div class="bg-blue-50 rounded-xl p-3 flex items-center gap-3"><span class="text-xl">📋</span><div><p class="text-xs font-semibold text-blue-800">Google Sheets — Master Dataset</p><a href="https://docs.google.com/spreadsheets/d/12K04T9w4UXgwAbWscICdw2DhV1JGFWYjtkVlOxTSqdw/edit" target="_blank" class="text-xs text-blue-600 underline">เปิด Google Sheets →</a></div></div>
+      </div>
+    </section>
+  </div>
+
+  <!-- 5. SCORING CRITERIA -->
+  <section class="bg-white border border-gray-200 rounded-2xl p-6 shadow-sm">
+    <h2 class="text-base font-bold text-gray-900 mb-1">5 · Scoring Criteria (เกณฑ์การให้คะแนน)</h2>
+    <p class="text-sm text-gray-500 mb-4">ระบบคะแนน 100 คะแนน — คะแนนสูง = เหมาะกับทีมมากกว่า</p>
+    <div class="overflow-x-auto">
+      <table class="w-full text-sm">
+        <thead><tr class="border-b-2 border-gray-200"><th class="text-left py-2 pr-4 text-xs font-semibold text-gray-500 uppercase">หมวด</th><th class="text-center py-2 px-4 text-xs font-semibold text-gray-500 uppercase">คะแนน</th><th class="text-left py-2 pl-4 text-xs font-semibold text-gray-500 uppercase">วิธีคำนวณ</th></tr></thead>
+        <tbody class="divide-y divide-gray-100">
+          <tr><td class="py-3 pr-4 font-semibold text-gray-800">⭐ Rating &amp; Review Quality</td><td class="py-3 px-4 text-center"><span class="bg-orange-100 text-orange-700 font-bold px-2 py-0.5 rounded-lg text-sm">25</span></td><td class="py-3 pl-4 text-gray-500 text-xs">Rating (15pt) + review count capped at 5,000 (10pt)</td></tr>
+          <tr><td class="py-3 pr-4 font-semibold text-gray-800">👥 Group Suitability</td><td class="py-3 px-4 text-center"><span class="bg-orange-100 text-orange-700 font-bold px-2 py-0.5 rounded-lg text-sm">20</span></td><td class="py-3 pl-4 text-gray-500 text-xs">20pt ถ้ามี private room, 18pt ถ้า group_suitable, 0pt ถ้าไม่รองรับกลุ่ม</td></tr>
+          <tr><td class="py-3 pr-4 font-semibold text-gray-800">💰 Price Suitability</td><td class="py-3 px-4 text-center"><span class="bg-orange-100 text-orange-700 font-bold px-2 py-0.5 rounded-lg text-sm">15</span></td><td class="py-3 pl-4 text-gray-500 text-xs">Budget/Mid = 15pt, High = 8pt, Premium = 4pt</td></tr>
+          <tr><td class="py-3 pr-4 font-semibold text-gray-800">🚇 Travel Convenience</td><td class="py-3 px-4 text-center"><span class="bg-orange-100 text-orange-700 font-bold px-2 py-0.5 rounded-lg text-sm">15</span></td><td class="py-3 pl-4 text-gray-500 text-xs">Inside mall = 15pt, ≤3min = 14pt, ≤7min = 12pt, ≤12min = 10pt, taxi = 6pt</td></tr>
+          <tr><td class="py-3 pr-4 font-semibold text-gray-800">📋 Data Completeness</td><td class="py-3 px-4 text-center"><span class="bg-orange-100 text-orange-700 font-bold px-2 py-0.5 rounded-lg text-sm">15</span></td><td class="py-3 pl-4 text-gray-500 text-xs">จำนวน fields ที่ครบจาก 12 fields required</td></tr>
+          <tr><td class="py-3 pr-4 font-semibold text-gray-800">✨ Uniqueness / Experience</td><td class="py-3 px-4 text-center"><span class="bg-orange-100 text-orange-700 font-bold px-2 py-0.5 rounded-lg text-sm">10</span></td><td class="py-3 pl-4 text-gray-500 text-xs">ประเภทอาหาร distinctive + rating ≥ 4.5 = 10pt, อย่างใดอย่างหนึ่ง = 7pt</td></tr>
+          <tr class="border-t-2 border-gray-300"><td class="py-3 pr-4 font-bold text-gray-900">รวม</td><td class="py-3 px-4 text-center"><span class="bg-gray-900 text-white font-bold px-2 py-0.5 rounded-lg">100</span></td><td class="py-3 pl-4 text-gray-500 text-xs">Excellent ≥85 · Good ≥70 · Decent ≥55 · Limited &lt;55</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- 6. TOP 10 -->
+  <section class="bg-white border border-gray-200 rounded-2xl p-6 shadow-sm">
+    <h2 class="text-base font-bold text-gray-900 mb-1">6 · Top 10 Ranking (จัดอันดับ 10 ร้านยอดเยี่ยม)</h2>
+    <p class="text-sm text-gray-500 mb-4">จัดอันดับจากคะแนนรวม 100 คะแนน · เฉพาะร้านที่รองรับกลุ่ม 8–12 คน</p>
+    <div class="overflow-x-auto">
+      <table class="w-full text-sm">
+        <thead><tr class="border-b-2 border-gray-200"><th class="text-center py-2 pr-2 text-xs font-semibold text-gray-500">#</th><th class="text-left py-2 pr-3 text-xs font-semibold text-gray-500">ร้าน</th><th class="text-left py-2 pr-3 text-xs font-semibold text-gray-500">พื้นที่</th><th class="text-left py-2 pr-3 text-xs font-semibold text-gray-500">ประเภท</th><th class="text-center py-2 pr-3 text-xs font-semibold text-gray-500">คะแนน</th><th class="text-center py-2 pr-3 text-xs font-semibold text-gray-500">Rating</th><th class="text-center py-2 pr-3 text-xs font-semibold text-gray-500">ราคา</th><th class="text-center py-2 text-xs font-semibold text-gray-500">กลุ่ม</th></tr></thead>
+        <tbody id="top10-body" class="divide-y divide-gray-100"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- 7. TOP 3 RECOMMENDATION -->
+  <section class="bg-white border border-gray-200 rounded-2xl p-6 shadow-sm">
+    <h2 class="text-base font-bold text-gray-900 mb-1">7 · Top 3 Recommendation (แนะนำ 3 อันดับแรก)</h2>
+    <p class="text-sm text-gray-500 mb-5">ร้านที่ดีที่สุดพร้อมเหตุผลสำหรับทีม 8–12 คน</p>
+    <div id="top3-cards" class="grid md:grid-cols-3 gap-5"></div>
+  </section>
+
+  <!-- 8. COMPARISON -->
+  <section class="bg-white border border-gray-200 rounded-2xl p-6 shadow-sm">
+    <h2 class="text-base font-bold text-gray-900 mb-1">8 · Restaurant Comparison (เปรียบเทียบร้านเด่น)</h2>
+    <p class="text-sm text-gray-500 mb-4">เปรียบเทียบจุดเด่น/ข้อควรระวัง ของ Top 5 ร้าน</p>
+    <div class="overflow-x-auto">
+      <table class="w-full text-xs">
+        <thead><tr class="border-b-2 border-gray-200"><th class="text-left py-2 pr-4 font-semibold text-gray-500 min-w-[120px]">เกณฑ์</th><th id="cmp-h1" class="text-center py-2 px-2 font-semibold text-gray-700 min-w-[110px]"></th><th id="cmp-h2" class="text-center py-2 px-2 font-semibold text-gray-700 min-w-[110px]"></th><th id="cmp-h3" class="text-center py-2 px-2 font-semibold text-gray-700 min-w-[110px]"></th><th id="cmp-h4" class="text-center py-2 px-2 font-semibold text-gray-700 min-w-[110px]"></th><th id="cmp-h5" class="text-center py-2 px-2 font-semibold text-gray-700 min-w-[110px]"></th></tr></thead>
+        <tbody id="comparison-body" class="divide-y divide-gray-100"></tbody>
+      </table>
+    </div>
+    <div id="comparison-notes" class="mt-5 space-y-2"></div>
+  </section>
+
+</div><!-- end #report -->
+
+<!-- ═══════════════════════════════════════ EXPLORER HEADING -->
+<div id="explorer" class="max-w-5xl mx-auto px-4 pt-10 pb-2">
+  <h2 class="text-base font-bold text-gray-900">🔍 ค้นหาและกรองร้านทั้งหมด</h2>
+  <p class="text-sm text-gray-500">กรองจาก 68 ร้าน ตาม Area, Food Type, Price และความเหมาะสมกับกลุ่ม</p>
+</div>
+
+<!-- FILTERS -->
+<div class="bg-white border-b border-gray-100 sticky top-[97px] z-20">
+  <div class="max-w-5xl mx-auto px-4 py-2.5 flex flex-wrap gap-2 items-center">
+    <!-- Food Type -->
+    <div class="flex items-center gap-1.5">
+      <label class="text-xs font-semibold text-gray-400 whitespace-nowrap">ประเภท</label>
+      <select id="f-type" class="border border-gray-200 rounded-lg px-2.5 py-1.5 text-xs focus:outline-none focus:ring-2 focus:ring-orange-400 bg-white text-gray-700">
+        <option value="">ทั้งหมด</option>
+        <option>Thai</option><option>Japanese</option><option>Korean</option>
+        <option>Chinese</option><option>Indian</option><option>Italian</option>
+        <option>Burgers</option><option>Seafood</option><option>Vegetarian</option>
+        <option>Fusion</option><option>International</option><option>Korean BBQ</option>
+        <option>Japanese BBQ</option><option>Other</option>
+      </select>
+    </div>
+    <div class="w-px h-5 bg-gray-200"></div>
+    <!-- Price -->
+    <div class="flex items-center gap-1.5">
+      <label class="text-xs font-semibold text-gray-400 whitespace-nowrap">ราคา</label>
+      <select id="f-price" class="border border-gray-200 rounded-lg px-2.5 py-1.5 text-xs focus:outline-none focus:ring-2 focus:ring-orange-400 bg-white text-gray-700">
+        <option value="">ทั้งหมด</option>
+        <option>Budget</option><option>Mid</option><option>High</option><option>Premium</option>
+      </select>
+    </div>
+    <div class="w-px h-5 bg-gray-200"></div>
+    <!-- Group -->
+    <button id="f-group" onclick="toggleGroup()"
+      class="px-3 py-1.5 rounded-lg text-xs font-medium border border-gray-200 text-gray-600 bg-white hover:border-orange-400 whitespace-nowrap">
+      👥 เหมาะกลุ่ม
+    </button>
+    <div class="w-px h-5 bg-gray-200"></div>
+    <!-- Sort -->
+    <div class="flex items-center gap-1.5">
+      <label class="text-xs font-semibold text-gray-400 whitespace-nowrap">เรียง</label>
+      <select id="f-sort" class="border border-gray-200 rounded-lg px-2.5 py-1.5 text-xs focus:outline-none focus:ring-2 focus:ring-orange-400 bg-white text-gray-700">
+        <option value="score">คะแนน ↓</option>
+        <option value="rating">Rating ↓</option>
+        <option value="reviews">รีวิวมาก</option>
+        <option value="name_az">ชื่อ A–Z (อังกฤษก่อน)</option>
+        <option value="name_th">ชื่อ ก–ฮ (ไทยก่อน)</option>
+      </select>
+    </div>
+    <!-- Reset -->
+    <button onclick="resetFilters()" class="ml-auto text-xs text-gray-400 hover:text-orange-500 underline underline-offset-2">
+      ล้างตัวกรอง
+    </button>
+  </div>
+</div>
+
+<!-- LIST -->
+<main class="max-w-5xl mx-auto px-4 py-6">
+  <div id="list" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
+  <div id="empty" class="hidden text-center py-20 text-gray-400">
+    <div class="text-4xl mb-3">🔍</div>
+    <p class="font-medium">No restaurants match your filters</p>
+    <p class="text-sm mt-1">Try adjusting or resetting above</p>
+  </div>
+</main>
+
+<!-- MODAL -->
+<div id="modal" class="fixed inset-0 z-50 items-center justify-center modal-bg bg-black/40 p-4" onclick="closeModal(event)">
+  <div id="modal-box" class="bg-white rounded-2xl shadow-2xl max-w-lg w-full max-h-[90vh] overflow-y-auto" onclick="event.stopPropagation()">
+    <div id="modal-content"></div>
+  </div>
+</div>
+
+<footer class="max-w-5xl mx-auto px-4 py-8 text-center text-xs text-gray-400">
+  Data sourced from Google Maps &amp; Wongnai (วงใน) · Internal use only
+</footer>
+
+<script>
+
+// ─── DATA ───────────────────────────────────────────────────────────────────
+const RAW = [{"id": "1", "restaurant_name": "Somtum Der", "area": "Siam", "food_type": "Thai", "google_rating": 4.5, "review_count": 3200, "price_range": "Mid", "address": "5/5 Sala Daeng Rd, Silom, Bang Rak, Bangkok", "travel_note": "10 min walk from BTS Sala Daeng", "opening_hours": "11:00–22:00, Mon–Sun", "group_suitable": true, "source_url": "https://maps.google.com/?q=Somtum+Der+Bangkok", "notes": "Authentic Isaan food, good for large groups, reservation recommended", "bts_mrt_station": "Sala Daeng", "walking_minutes": 10, "parking": false, "price_per_person_thb": 350, "private_room": null, "seating_capacity": 12, "total_score": 85, "score_label": "Excellent", "score_rating": 19.9, "score_group": 18, "score_price": 15, "score_travel": 10, "score_completeness": 15, "score_uniqueness": 7}, {"id": "2", "restaurant_name": "Nara Thai Cuisine", "area": "Siam", "food_type": "Thai", "google_rating": 4.3, "review_count": 2100, "price_range": "Mid", "address": "Siam Paragon, 991 Rama I Rd, Pathum Wan, Bangkok", "travel_note": "Inside Siam Paragon, BTS Siam exit 3", "opening_hours": "10:00–22:00, Mon–Sun", "group_suitable": true, "source_url": "https://maps.google.com/?q=Nara+Thai+Siam+Paragon", "notes": "Large dining area, good for groups, consistent quality", "bts_mrt_station": "Siam", "walking_minutes": 0, "parking": true, "price_per_person_thb": 350, "private_room": null, "seating_capacity": 12, "total_score": 85, "score_label": "Excellent", "score_rating": 17.1, "score_group": 18, "score_price": 15, "score_travel": 15, "score_completeness": 15, "score_uniqueness": 7}, {"id": "3", "restaurant_name": "Savelberg Bangkok", "area": "Siam", "food_type": "Italian", "google_rating": 4.6, "review_count": 870, "price_range": "Premium", "address": "39 South Sathorn Rd, Khlong Toei, Bangkok", "travel_note": "Short taxi from BTS Sala Daeng", "opening_hours": "12:00–14:30, 18:00–22:00, Tue–Sun", "group_suitable": false, "source_url": "https://maps.google.com/?q=Savelberg+Bangkok", "notes": "Fine dining, better for smaller groups, advance reservation required", "bts_mrt_station": "Sala Daeng", "walking_minutes": 15, "parking": false, "price_per_person_thb": 1200, "private_room": null, "seating_capacity": null, "total_score": 53, "score_label": "Limited", "score_rating": 15.54, "score_group": 0, "score_price": 4, "score_travel": 8, "score_completeness": 15, "score_uniqueness": 10}, {"id": "4", "restaurant_name": "Ari Kitchen", "area": "Ari", "food_type": "Thai", "google_rating": 4.2, "review_count": 980, "price_range": "Budget", "address": "8 Phahon Yothin Soi 7, Samsennai, Bangkok", "travel_note": "5 min walk from BTS Ari", "opening_hours": "10:00–21:00, Mon–Sat", "group_suitable": false, "source_url": "https://maps.google.com/?q=Ari+Kitchen+Bangkok", "notes": "Cozy local spot, limited seating for large groups", "bts_mrt_station": "Ari", "walking_minutes": 5, "parking": false, "price_per_person_thb": 100, "private_room": null, "seating_capacity": null, "total_score": 57, "score_label": "Decent", "score_rating": 14.56, "score_group": 0, "score_price": 10.01, "score_travel": 12, "score_completeness": 15, "score_uniqueness": 5}, {"id": "5", "restaurant_name": "Sushi Hana", "area": "Ari", "food_type": "Japanese", "google_rating": 4.4, "review_count": 1540, "price_range": "High", "address": "Phahon Yothin Soi 5, Samsennai, Bangkok", "travel_note": "7 min walk from BTS Ari", "opening_hours": "11:30–22:00, Tue–Sun", "group_suitable": true, "source_url": "https://maps.google.com/?q=Sushi+Hana+Ari+Bangkok", "notes": "Private room available for 8-12 pax, book 3 days ahead", "bts_mrt_station": "Ari", "walking_minutes": 7, "parking": false, "price_per_person_thb": 700, "private_room": true, "seating_capacity": 12, "total_score": 76, "score_label": "Good", "score_rating": 16.28, "score_group": 20, "score_price": 8, "score_travel": 12, "score_completeness": 15, "score_uniqueness": 5}, {"id": "6", "restaurant_name": "Broccoli Revolution", "area": "Ari", "food_type": "Vegetarian", "google_rating": 4.3, "review_count": 2300, "price_range": "Mid", "address": "899 Sukhumvit Soi 49, Vadhana, Bangkok", "travel_note": "BTS Phrom Phong then taxi", "opening_hours": "10:00–22:00, Mon–Sun", "group_suitable": true, "source_url": "https://maps.google.com/?q=Broccoli+Revolution+Bangkok", "notes": "Plant-based menu, large tables available, popular with office teams", "bts_mrt_station": "Phrom Phong", "walking_minutes": 15, "parking": false, "price_per_person_thb": 350, "private_room": null, "seating_capacity": 12, "total_score": 80, "score_label": "Good", "score_rating": 17.5, "score_group": 18, "score_price": 15, "score_travel": 8, "score_completeness": 15, "score_uniqueness": 7}, {"id": "7", "restaurant_name": "Jidori Cuisine Ken", "area": "Thonglor", "food_type": "Japanese", "google_rating": 4.5, "review_count": 1100, "price_range": "High", "address": "55/5 Sukhumvit Soi 55, Vadhana, Bangkok", "travel_note": "5 min walk from BTS Thonglor", "opening_hours": "17:00–23:00, Mon–Sun", "group_suitable": true, "source_url": "https://maps.google.com/?q=Jidori+Cuisine+Ken+Bangkok", "notes": "Yakitori specialist, private room for groups, lively atmosphere", "bts_mrt_station": "Thonglor", "walking_minutes": 5, "parking": false, "price_per_person_thb": 700, "private_room": true, "seating_capacity": 12, "total_score": 78, "score_label": "Good", "score_rating": 15.7, "score_group": 20, "score_price": 8, "score_travel": 12, "score_completeness": 15, "score_uniqueness": 7}, {"id": "8", "restaurant_name": "The Local by Oam Thong", "area": "Asok", "food_type": "Thai", "google_rating": 4.6, "review_count": 4800, "price_range": "Mid", "address": "32-32/1 Sukhumvit Soi 23, Khlong Toei Nuea, Bangkok", "travel_note": "10 min walk from BTS Asok / MRT Sukhumvit", "opening_hours": "11:30–14:00, 17:30–22:30, Mon–Sun", "group_suitable": true, "source_url": "https://maps.google.com/?q=The+Local+Thai+Bangkok", "notes": "Heritage Thai recipes, very popular, book at least 1 week ahead for 10+", "bts_mrt_station": "Asok", "walking_minutes": 10, "parking": false, "price_per_person_thb": 350, "private_room": null, "seating_capacity": 12, "total_score": 88, "score_label": "Excellent", "score_rating": 23.4, "score_group": 18, "score_price": 15, "score_travel": 10, "score_completeness": 15, "score_uniqueness": 7}, {"id": "9", "restaurant_name": "Issaya Siamese Club", "area": "Asok", "food_type": "Thai", "google_rating": 4.5, "review_count": 2200, "price_range": "High", "address": "4 Soi Sri Aksorn, Chua Ploeng Rd, Sathorn, Bangkok", "travel_note": "Taxi from BTS Chong Nonsi, ~10 min", "opening_hours": "11:30–14:30, 18:00–22:30, Mon–Sun", "group_suitable": true, "source_url": "https://maps.google.com/?q=Issaya+Siamese+Club+Bangkok", "notes": "Beautiful garden setting, semi-private spaces for groups, must reserve", "bts_mrt_station": "Chong Nonsi", "walking_minutes": 10, "parking": false, "price_per_person_thb": 700, "private_room": true, "seating_capacity": 12, "total_score": 78, "score_label": "Good", "score_rating": 17.9, "score_group": 20, "score_price": 8, "score_travel": 10, "score_completeness": 15, "score_uniqueness": 7}, {"id": "10", "restaurant_name": "Baan Ying Cafe & Meal", "area": "Phrom Phong", "food_type": "Thai", "google_rating": 4.3, "review_count": 3500, "price_range": "Mid", "address": "Emporium, 622 Sukhumvit Rd, Khlong Toei, Bangkok", "travel_note": "Inside Emporium mall, BTS Phrom Phong exit 4", "opening_hours": "10:30–21:30, Mon–Sun", "group_suitable": true, "source_url": "https://maps.google.com/?q=Baan+Ying+Emporium", "notes": "Thai comfort food, easy access, large group-friendly seating", "bts_mrt_station": "Phrom Phong", "walking_minutes": 0, "parking": true, "price_per_person_thb": 350, "private_room": null, "seating_capacity": 12, "total_score": 88, "score_label": "Excellent", "score_rating": 19.9, "score_group": 18, "score_price": 15, "score_travel": 15, "score_completeness": 15, "score_uniqueness": 5}, {"id": "11", "restaurant_name": "Greyhound Cafe (EmQuartier)", "area": "Phrom Phong", "food_type": "Fusion", "google_rating": 4.2, "review_count": 2900, "price_range": "Mid", "address": "EmQuartier, 693 Sukhumvit Rd, Khlong Toei Nuea, Bangkok", "travel_note": "BTS Phrom Phong, directly connected", "opening_hours": "10:00–22:00, Mon–Sun", "group_suitable": true, "source_url": "https://maps.google.com/?q=Greyhound+Cafe+EmQuartier", "notes": "Modern Thai-fusion, good for mixed groups, walk-in usually possible for lunch", "bts_mrt_station": "Phrom Phong", "walking_minutes": 0, "parking": false, "price_per_person_thb": 350, "private_room": null, "seating_capacity": 12, "total_score": 88, "score_label": "Excellent", "score_rating": 18.4, "score_group": 18, "score_price": 15, "score_travel": 15, "score_completeness": 15, "score_uniqueness": 7}, {"id": "12", "restaurant_name": "Sühring", "area": "Asok", "food_type": "International", "google_rating": 4.8, "review_count": 620, "price_range": "Premium", "address": "10 Yen Akat Soi 3, Chong Nonsi, Bangkok", "travel_note": "Taxi from BTS Chong Nonsi", "opening_hours": "18:00–22:30, Tue–Sat", "group_suitable": false, "source_url": "https://maps.google.com/?q=Suhring+Bangkok", "notes": "Fine dining tasting menu only, not ideal for casual team dinners", "bts_mrt_station": "Chong Nonsi", "walking_minutes": 15, "parking": false, "price_per_person_thb": 1200, "private_room": null, "seating_capacity": null, "total_score": 53, "score_label": "Limited", "score_rating": 15.64, "score_group": 0, "score_price": 4, "score_travel": 8, "score_completeness": 15, "score_uniqueness": 10}, {"id": "13", "restaurant_name": "KORATA (Siam Square)", "area": "Siam", "food_type": "Thai", "google_rating": 4.9, "review_count": 2537, "price_range": "High", "address": "Siam Square Soi 3, Pathum Wan, Bangkok 10330", "travel_note": "BTS Siam, 5–10 min walk", "opening_hours": "11:30 AM to 10 PM, Mon–Sun", "group_suitable": true, "source_url": "https://maps.google.com/?q=KORATA+Siam+Square", "notes": "Rating 4.9 with 2537 reviews", "bts_mrt_station": "Siam", "walking_minutes": 7, "parking": false, "price_per_person_thb": 700, "private_room": null, "seating_capacity": 12, "total_score": 80, "score_label": "Good", "score_rating": 19.77, "score_group": 18, "score_price": 8, "score_travel": 12, "score_completeness": 15, "score_uniqueness": 7}, {"id": "14", "restaurant_name": "White Flower Factory", "area": "Siam", "food_type": "Thai", "google_rating": 4.6, "review_count": 1521, "price_range": "High", "address": "Unit #SS 4009, 388 Rama I Rd, Pathum Wan, Bangkok 10330", "travel_note": "BTS Siam, 5–10 min walk", "opening_hours": "10:30 AM to 10 PM, Mon–Sun", "group_suitable": true, "source_url": "https://maps.google.com/?q=White+Flower+Factory+Siam", "notes": "Rating 4.6 with 1521 reviews", "bts_mrt_station": "Siam", "walking_minutes": 7, "parking": false, "price_per_person_thb": 700, "private_room": null, "seating_capacity": 12, "total_score": 77, "score_label": "Good", "score_rating": 16.84, "score_group": 18, "score_price": 8, "score_travel": 12, "score_completeness": 15, "score_uniqueness": 7}, {"id": "15", "restaurant_name": "TenTen Shabu Siam Square One", "area": "Siam", "food_type": "International", "google_rating": 4.8, "review_count": 5606, "price_range": "High", "address": "388 5th Floor, Siam Square One, Rama I Rd, Pathum Wan", "travel_note": "BTS Siam, 5–10 min walk", "opening_hours": "11 AM to 10 PM, Mon–Sun", "group_suitable": true, "source_url": "https://maps.google.com/?q=TenTen+Siam+Square", "notes": "Rating 4.8 with 5606 reviews", "bts_mrt_station": "Siam", "walking_minutes": 7, "parking": false, "price_per_person_thb": 700, "private_room": null, "seating_capacity": 12, "total_score": 87, "score_label": "Excellent", "score_rating": 24.4, "score_group": 18, "score_price": 8, "score_travel": 12, "score_completeness": 15, "score_uniqueness": 10}, {"id": "16", "restaurant_name": "The Square (Novotel Siam)", "area": "Siam", "food_type": "Seafood", "google_rating": 4.7, "review_count": 1481, "price_range": "Premium", "address": "NOVOTEL BANGKOK, 392 Rama I Rd, Pathum Wan, Bangkok 10330", "travel_note": "BTS Siam, 5–10 min walk", "opening_hours": "6 AM to 10 PM, Fri–Sun", "group_suitable": true, "source_url": "https://maps.google.com/?q=The+Square+Novotel+Siam", "notes": "Rating 4.7 with 1481 reviews", "bts_mrt_station": "Siam", "walking_minutes": 7, "parking": false, "price_per_person_thb": 1200, "private_room": null, "seating_capacity": 12, "total_score": 76, "score_label": "Good", "score_rating": 17.06, "score_group": 18, "score_price": 4, "score_travel": 12, "score_completeness": 15, "score_uniqueness": 10}, {"id": "17", "restaurant_name": "Jaguemsong Siam Square One", "area": "Siam", "food_type": "Korean", "google_rating": 4.9, "review_count": 3472, "price_range": "Mid", "address": "388 Siam Square One, 5F, Pathum Wan, Bangkok 10330", "travel_note": "BTS Siam, 5–10 min walk", "opening_hours": "11 AM to 9:30 PM, Mon–Sun", "group_suitable": true, "source_url": "https://maps.google.com/?q=Jaguemsong+Siam", "notes": "Rating 4.9 with 3472 reviews", "bts_mrt_station": "Siam", "walking_minutes": 7, "parking": false, "price_per_person_thb": 350, "private_room": null, "seating_capacity": 12, "total_score": 92, "score_label": "Excellent", "score_rating": 21.64, "score_group": 18, "score_price": 15, "score_travel": 12, "score_completeness": 15, "score_uniqueness": 10}, {"id": "18", "restaurant_name": "Kofuku Original Style", "area": "Siam", "food_type": "Japanese", "google_rating": 4.8, "review_count": 1339, "price_range": "Mid", "address": "4th Floor Center Point of Siam, Rama I Rd, Pathum Wan, Bangkok", "travel_note": "BTS Siam, 5–10 min walk", "opening_hours": "10 AM to 9 PM, Mon–Sun", "group_suitable": true, "source_url": "https://maps.google.com/?q=Kofuku+Siam", "notes": "Rating 4.8 with 1339 reviews", "bts_mrt_station": "Siam", "walking_minutes": 7, "parking": false, "price_per_person_thb": 350, "private_room": null, "seating_capacity": 12, "total_score": 84, "score_label": "Good", "score_rating": 17.08, "score_group": 18, "score_price": 15, "score_travel": 12, "score_completeness": 15, "score_uniqueness": 7}, {"id": "19", "restaurant_name": "Phrigkiao Bangkok", "area": "Siam", "food_type": "Thai", "google_rating": 4.7, "review_count": 627, "price_range": "Mid", "address": "410/5-6 Siam Square Soi 6, Pathum Wan, Bangkok 10330", "travel_note": "BTS Siam, 5–10 min walk", "opening_hours": "11 AM to 11 PM, Mon–Sun", "group_suitable": true, "source_url": "https://maps.google.com/?q=Phrigkiao+Bangkok", "notes": "Rating 4.7 with 627 reviews", "bts_mrt_station": "Siam", "walking_minutes": 7, "parking": false, "price_per_person_thb": 350, "private_room": null, "seating_capacity": 12, "total_score": 82, "score_label": "Good", "score_rating": 15.35, "score_group": 18, "score_price": 15, "score_travel": 12, "score_completeness": 15, "score_uniqueness": 7}, {"id": "20", "restaurant_name": "Paper Butter and the Burger", "area": "Ari", "food_type": "Burgers", "google_rating": 4.6, "review_count": 601, "price_range": "Mid", "address": "51 Soi Phahon Yothin 5, Phaya Thai, Bangkok 10400", "travel_note": "BTS Ari, 5–10 min walk", "opening_hours": "Mon: 11 AM to 2 PM, 5 to 10 PM; Sat: 11 AM to 10 PM", "group_suitable": true, "source_url": "https://maps.google.com/?q=Paper+Butter+Burger+Ari", "notes": "Rating 4.6 with 601 reviews", "bts_mrt_station": "Ari", "walking_minutes": 7, "parking": false, "price_per_person_thb": 350, "private_room": null, "seating_capacity": 12, "total_score": 85, "score_label": "Excellent", "score_rating": 15, "score_group": 18, "score_price": 15, "score_travel": 12, "score_completeness": 15, "score_uniqueness": 10}, {"id": "21", "restaurant_name": "Eggtisan by commonroom x ari", "area": "Ari", "food_type": "Cafe", "google_rating": 4.6, "review_count": 689, "price_range": "Mid", "address": "room 106, 33 Rajchakru Ave, Soi Ari, Phaya Thai, Bangkok", "travel_note": "BTS Ari, 5–10 min walk", "opening_hours": "7 AM to 4 PM, Mon–Sun", "group_suitable": false, "source_url": "https://maps.google.com/?q=Eggtisan+Ari", "notes": "Rating 4.6 with 689 reviews", "bts_mrt_station": "Ari", "walking_minutes": 7, "parking": false, "price_per_person_thb": 350, "private_room": null, "seating_capacity": null, "total_score": 67, "score_label": "Decent", "score_rating": 15.18, "score_group": 0, "score_price": 15, "score_travel": 12, "score_completeness": 15, "score_uniqueness": 10}, {"id": "22", "restaurant_name": "Baan Sapaitai", "area": "Ari", "food_type": "Thai", "google_rating": 4.8, "review_count": 614, "price_range": "High", "address": "89 Soi Phahonyothin 3, Phaya Thai, Bangkok 10400", "travel_note": "BTS Ari, 5–10 min walk", "opening_hours": "8 AM to 9:30 PM, Mon–Sun", "group_suitable": true, "source_url": "https://maps.google.com/?q=Baan+Sapaitai", "notes": "Rating 4.8 with 614 reviews", "bts_mrt_station": "Ari", "walking_minutes": 7, "parking": false, "price_per_person_thb": 700, "private_room": null, "seating_capacity": 12, "total_score": 76, "score_label": "Good", "score_rating": 15.63, "score_group": 18, "score_price": 8, "score_travel": 12, "score_completeness": 15, "score_uniqueness": 7}, {"id": "23", "restaurant_name": "Sushi Koge", "area": "Ari", "food_type": "Japanese", "google_rating": 4.9, "review_count": 231, "price_range": "Premium", "address": "304/2 Phahonyothin Rd, Samsen Nai, Phaya Thai, Bangkok 10400", "travel_note": "BTS Ari, 5–10 min walk", "opening_hours": "11:30 AM to 9 PM, Tue–Sun", "group_suitable": true, "source_url": "https://maps.google.com/?q=Sushi+Koge+Ari", "notes": "Rating 4.9 with 231 reviews", "bts_mrt_station": "Ari", "walking_minutes": 7, "parking": false, "price_per_person_thb": 1200, "private_room": null, "seating_capacity": 12, "total_score": 71, "score_label": "Good", "score_rating": 15.16, "score_group": 18, "score_price": 4, "score_travel": 12, "score_completeness": 15, "score_uniqueness": 7}, {"id": "24", "restaurant_name": "Shoko Omakase", "area": "Ari", "food_type": "Japanese", "google_rating": 4.7, "review_count": 844, "price_range": "Premium", "address": "248 Phahonyothin Rd, Samsen Nai, Phaya Thai, Bangkok 10400", "travel_note": "BTS Ari, 5–10 min walk", "opening_hours": "12 to 9 PM, Mon–Sun", "group_suitable": true, "source_url": "https://maps.google.com/?q=Shoko+Omakase+Ari", "notes": "Rating 4.7 with 844 reviews", "bts_mrt_station": "Ari", "walking_minutes": 7, "parking": false, "price_per_person_thb": 1200, "private_room": null, "seating_capacity": 12, "total_score": 72, "score_label": "Good", "score_rating": 15.79, "score_group": 18, "score_price": 4, "score_travel": 12, "score_completeness": 15, "score_uniqueness": 7}, {"id": "25", "restaurant_name": "Madcow Burger x Under Over Ari", "area": "Ari", "food_type": "Burgers", "google_rating": 4.8, "review_count": 245, "price_range": "Mid", "address": "In A-ONE Ari, Soi Ari 1, Phaya Thai, Bangkok 10400", "travel_note": "BTS Ari, 5–10 min walk", "opening_hours": "8:30 AM to 9:30 PM, Mon–Sun", "group_suitable": true, "source_url": "https://maps.google.com/?q=Madcow+Ari", "notes": "Rating 4.8 with 245 reviews", "bts_mrt_station": "Ari", "walking_minutes": 7, "parking": false, "price_per_person_thb": 350, "private_room": null, "seating_capacity": 12, "total_score": 85, "score_label": "Excellent", "score_rating": 14.89, "score_group": 18, "score_price": 15, "score_travel": 12, "score_completeness": 15, "score_uniqueness": 10}, {"id": "26", "restaurant_name": "Wraptor Ari", "area": "Ari", "food_type": "Mexican", "google_rating": 4.7, "review_count": 311, "price_range": "High", "address": "32/20 Soi Ari 2, Phahonyothin Alley, Phaya Thai, Bangkok 10400", "travel_note": "BTS Ari, 5–10 min walk", "opening_hours": "11:30 AM to 10 PM, Mon–Sun", "group_suitable": true, "source_url": "https://maps.google.com/?q=Wraptor+Ari", "notes": "Rating 4.7 with 311 reviews", "bts_mrt_station": "Ari", "walking_minutes": 7, "parking": false, "price_per_person_thb": 700, "private_room": null, "seating_capacity": 12, "total_score": 78, "score_label": "Good", "score_rating": 14.72, "score_group": 18, "score_price": 8, "score_travel": 12, "score_completeness": 15, "score_uniqueness": 10}, {"id": "27", "restaurant_name": "Royal Kitchen (Nikko Hotel Thonglor)", "area": "Thonglor", "food_type": "Chinese", "google_rating": 4.8, "review_count": 1063, "price_range": "Mid", "address": "27 Thong Lo, Khlong Tan Nuea, Watthana, Bangkok 10110", "travel_note": "BTS Thonglor, 5–15 min walk", "opening_hours": "11 AM to 2:30 PM, 5 to 10 PM, Mon–Sun", "group_suitable": true, "source_url": "https://maps.google.com/?q=Royal+Kitchen+Thonglor", "notes": "Rating 4.8 with 1063 reviews", "bts_mrt_station": "Thonglor", "walking_minutes": 10, "parking": false, "price_per_person_thb": 350, "private_room": null, "seating_capacity": 12, "total_score": 82, "score_label": "Good", "score_rating": 16.53, "score_group": 18, "score_price": 15, "score_travel": 10, "score_completeness": 15, "score_uniqueness": 7}, {"id": "28", "restaurant_name": "CEDAR Thai Restaurant", "area": "Thonglor", "food_type": "Thai", "google_rating": 4.8, "review_count": 316, "price_range": "High", "address": "7/1 Ekkamai Rd, Khlong Tan Nuea, Watthana, Bangkok 10110", "travel_note": "BTS Thonglor, 5–15 min walk", "opening_hours": "Mon: 12 to 10 PM; Sat: 11 AM to 10 PM", "group_suitable": true, "source_url": "https://maps.google.com/?q=Cedar+Thai+Thonglor", "notes": "Rating 4.8 with 316 reviews", "bts_mrt_station": "Thonglor", "walking_minutes": 10, "parking": false, "price_per_person_thb": 700, "private_room": null, "seating_capacity": 12, "total_score": 73, "score_label": "Good", "score_rating": 15.03, "score_group": 18, "score_price": 8, "score_travel": 10, "score_completeness": 15, "score_uniqueness": 7}, {"id": "29", "restaurant_name": "SaladStop! Marche Thonglor", "area": "Thonglor", "food_type": "International", "google_rating": 4.8, "review_count": 379, "price_range": "Mid", "address": "150 Thong Lo, Khlong Tan Nuea, Watthana, Bangkok 10110", "travel_note": "BTS Thonglor, 5–15 min walk", "opening_hours": "9 AM to 10 PM, Mon–Sun", "group_suitable": false, "source_url": "https://maps.google.com/?q=SaladStop+Thonglor", "notes": "Rating 4.8 with 379 reviews", "bts_mrt_station": "Thonglor", "walking_minutes": 10, "parking": false, "price_per_person_thb": 350, "private_room": null, "seating_capacity": null, "total_score": 65, "score_label": "Decent", "score_rating": 15.16, "score_group": 0, "score_price": 15, "score_travel": 10, "score_completeness": 15, "score_uniqueness": 10}, {"id": "30", "restaurant_name": "Ern Manee", "area": "Thonglor", "food_type": "International", "google_rating": 4.9, "review_count": 246, "price_range": "Premium", "address": "Earth, 109-110, 7/1 Ekkamai Rd, Watthana, Bangkok 10110", "travel_note": "BTS Thonglor, 5–15 min walk", "opening_hours": "11 AM to 10 PM, Mon–Sun", "group_suitable": false, "source_url": "https://maps.google.com/?q=Ern+Manee+Thonglor", "notes": "Rating 4.9 with 246 reviews", "bts_mrt_station": "Thonglor", "walking_minutes": 10, "parking": false, "price_per_person_thb": 1200, "private_room": null, "seating_capacity": null, "total_score": 54, "score_label": "Limited", "score_rating": 15.19, "score_group": 0, "score_price": 4, "score_travel": 10, "score_completeness": 15, "score_uniqueness": 10}, {"id": "31", "restaurant_name": "Why So Delicious YSD.bkk", "area": "Thonglor", "food_type": "Japanese", "google_rating": 4.9, "review_count": 875, "price_range": "High", "address": "126/9 Park Avenue, Ekkamai Rd, Watthana, Bangkok 10110", "travel_note": "BTS Thonglor, 5–15 min walk", "opening_hours": "5 PM to 12 AM, Mon–Mon", "group_suitable": true, "source_url": "https://maps.google.com/?q=Why+So+Delicious+Thonglor", "notes": "Rating 4.9 with 875 reviews", "bts_mrt_station": "Thonglor", "walking_minutes": 10, "parking": false, "price_per_person_thb": 700, "private_room": null, "seating_capacity": 12, "total_score": 74, "score_label": "Good", "score_rating": 16.45, "score_group": 18, "score_price": 8, "score_travel": 10, "score_completeness": 15, "score_uniqueness": 7}, {"id": "32", "restaurant_name": "Kinki Japanese Progressive Dining", "area": "Thonglor", "food_type": "Japanese", "google_rating": 4.6, "review_count": 439, "price_range": "Premium", "address": "Ascott Thonglor Bangkok, 1 Sukhumvit 59, Watthana, Bangkok 10110", "travel_note": "BTS Thonglor, 5–15 min walk", "opening_hours": "Mon: 11 AM to 11 PM; Sun: 11:30 AM to 11 PM", "group_suitable": true, "source_url": "https://maps.google.com/?q=Kinki+Thonglor", "notes": "Rating 4.6 with 439 reviews", "bts_mrt_station": "Thonglor", "walking_minutes": 10, "parking": false, "price_per_person_thb": 1200, "private_room": null, "seating_capacity": 12, "total_score": 69, "score_label": "Decent", "score_rating": 14.68, "score_group": 18, "score_price": 4, "score_travel": 10, "score_completeness": 15, "score_uniqueness": 7}, {"id": "33", "restaurant_name": "Supanniga Eating Room Thonglor", "area": "Thonglor", "food_type": "Thai", "google_rating": 4.4, "review_count": 1727, "price_range": "Premium", "address": "160/11 Thong Lo, Khlong Tan Nuea, Watthana, Bangkok 10110", "travel_note": "BTS Thonglor, 5–15 min walk", "opening_hours": "10 AM to 10 PM, Mon–Sun", "group_suitable": true, "source_url": "https://maps.google.com/?q=Supanniga+Thonglor", "notes": "Rating 4.4 with 1727 reviews", "bts_mrt_station": "Thonglor", "walking_minutes": 10, "parking": false, "price_per_person_thb": 1200, "private_room": null, "seating_capacity": 12, "total_score": 69, "score_label": "Decent", "score_rating": 16.65, "score_group": 18, "score_price": 4, "score_travel": 10, "score_completeness": 15, "score_uniqueness": 5}, {"id": "34", "restaurant_name": "HOMERUN IZAKAYA", "area": "Thonglor", "food_type": "Japanese", "google_rating": 4.8, "review_count": 158, "price_range": "Premium", "address": "217, 8 Soi Sukhumvit 63, Watthana, Bangkok 10110", "travel_note": "BTS Thonglor, 5–15 min walk", "opening_hours": "5 PM to 5 AM, Mon–Sun", "group_suitable": true, "source_url": "https://maps.google.com/?q=Homerun+Izakaya+Thonglor", "notes": "Rating 4.8 with 158 reviews", "bts_mrt_station": "Thonglor", "walking_minutes": 10, "parking": false, "price_per_person_thb": 1200, "private_room": null, "seating_capacity": 12, "total_score": 69, "score_label": "Decent", "score_rating": 14.72, "score_group": 18, "score_price": 4, "score_travel": 10, "score_completeness": 15, "score_uniqueness": 7}, {"id": "35", "restaurant_name": "Indiagate Restaurant Sukhumvit 47", "area": "Thonglor", "food_type": "Indian", "google_rating": 4.9, "review_count": 2283, "price_range": "High", "address": "875 Sukhumvit Rd, Khlong Tan Nuea, Watthana, Bangkok 10110", "travel_note": "BTS Thonglor, 5–15 min walk", "opening_hours": "9 AM to 4 AM, Mon–Sun", "group_suitable": true, "source_url": "https://maps.google.com/?q=Indiagate+Thonglor", "notes": "Rating 4.9 with 2283 reviews", "bts_mrt_station": "Thonglor", "walking_minutes": 10, "parking": false, "price_per_person_thb": 700, "private_room": null, "seating_capacity": 12, "total_score": 80, "score_label": "Good", "score_rating": 19.27, "score_group": 18, "score_price": 8, "score_travel": 10, "score_completeness": 15, "score_uniqueness": 10}, {"id": "36", "restaurant_name": "Madam Saranair Thai Food Restaurant", "area": "Asok", "food_type": "Thai", "google_rating": 4.5, "review_count": 2190, "price_range": "High", "address": "139/1 Soi Sukhumvit 21 (Asoke), Watthana, Bangkok 10110", "travel_note": "BTS Asok / MRT Sukhumvit, 5–10 min walk", "opening_hours": "11 AM to 11 PM, Mon–Sun", "group_suitable": true, "source_url": "https://maps.google.com/?q=Madam+Saranair+Asok", "notes": "Rating 4.5 with 2190 reviews", "bts_mrt_station": "Asok", "walking_minutes": 7, "parking": false, "price_per_person_thb": 700, "private_room": null, "seating_capacity": 12, "total_score": 78, "score_label": "Good", "score_rating": 17.88, "score_group": 18, "score_price": 8, "score_travel": 12, "score_completeness": 15, "score_uniqueness": 7}, {"id": "37", "restaurant_name": "Achyut Bhavan Bangkok", "area": "Asok", "food_type": "Indian", "google_rating": 4.8, "review_count": 363, "price_range": "Mid", "address": "75 Suk Chai Alley, Khlong Toei, Bangkok 10110", "travel_note": "BTS Asok / MRT Sukhumvit, 5–10 min walk", "opening_hours": "10 AM to 11 PM, Mon–Sun", "group_suitable": true, "source_url": "https://maps.google.com/?q=Achyut+Bhavan+Asok", "notes": "Rating 4.8 with 363 reviews", "bts_mrt_station": "Asok", "walking_minutes": 7, "parking": false, "price_per_person_thb": 350, "private_room": null, "seating_capacity": 12, "total_score": 85, "score_label": "Excellent", "score_rating": 15.13, "score_group": 18, "score_price": 15, "score_travel": 12, "score_completeness": 15, "score_uniqueness": 10}, {"id": "38", "restaurant_name": "JP French Restaurant", "area": "Phrom Phong", "food_type": "French", "google_rating": 4.6, "review_count": 465, "price_range": "High", "address": "59/1 Sukhumvit Soi 31, Khlong Toei Nuea, Watthana, Bangkok 10110", "travel_note": "BTS Phrom Phong, 5–10 min walk", "opening_hours": "12 to 2:30 PM, 6 to 10:30 PM, Tue–Tue", "group_suitable": true, "source_url": "https://maps.google.com/?q=JP+French+Restaurant+Phrom+Phong", "notes": "Rating 4.6 with 465 reviews", "bts_mrt_station": "Phrom Phong", "walking_minutes": 7, "parking": false, "price_per_person_thb": 700, "private_room": null, "seating_capacity": 12, "total_score": 78, "score_label": "Good", "score_rating": 14.73, "score_group": 18, "score_price": 8, "score_travel": 12, "score_completeness": 15, "score_uniqueness": 10}, {"id": "39", "restaurant_name": "Chai Jia Chai Chinese Restaurant", "area": "Phrom Phong", "food_type": "Chinese", "google_rating": 4.8, "review_count": 107, "price_range": "Premium", "address": "265/2 Sukhumvit Soi 31, Khlong Toei Nuea, Watthana, Bangkok 10110", "travel_note": "BTS Phrom Phong, 5–10 min walk", "opening_hours": "5 to 10 PM, Mon–Sun", "group_suitable": true, "source_url": "https://maps.google.com/?q=Chai+Jia+Chai+Phrom+Phong", "notes": "Rating 4.8 with 107 reviews", "bts_mrt_station": "Phrom Phong", "walking_minutes": 7, "parking": false, "price_per_person_thb": 1200, "private_room": null, "seating_capacity": 12, "total_score": 71, "score_label": "Good", "score_rating": 14.61, "score_group": 18, "score_price": 4, "score_travel": 12, "score_completeness": 15, "score_uniqueness": 7}, {"id": "40", "restaurant_name": "สวนผัก โอ้กะจู๋ (Siam Square One)", "area": "Siam", "food_type": "Healthy/Vegetarian", "google_rating": 4.3, "review_count": 371, "price_range": "Mid", "address": "Siam Square One, 388 Rama I Rd, Pathum Wan, Bangkok 10330", "travel_note": "BTS Siam, exit to Siam Square One, 3rd floor", "opening_hours": "10 AM to 10 PM, Mon–Sun", "group_suitable": true, "source_url": "https://www.wongnai.com/listings/restaurants-in-siam-area", "notes": "Wongnai rating 4.3 (371 reviews). Clean food & plant-based menu, popular vegan option in Siam. Good for groups with mixed dietary needs.", "bts_mrt_station": "Siam", "walking_minutes": 0, "parking": false, "price_per_person_thb": 350, "private_room": null, "seating_capacity": 12, "total_score": 84, "score_label": "Good", "score_rating": 13.64, "score_group": 18, "score_price": 15, "score_travel": 15, "score_completeness": 15, "score_uniqueness": 7}, {"id": "41", "restaurant_name": "Tonkatsu Wako", "area": "Siam", "food_type": "Japanese", "google_rating": 4.2, "review_count": 171, "price_range": "Mid", "address": "Siam Center, 979 Rama I Rd, Pathum Wan, Bangkok 10330", "travel_note": "BTS Siam, connected to Siam Center", "opening_hours": "11 AM to 9 PM, Mon–Sun", "group_suitable": true, "source_url": "https://www.wongnai.com/listings/restaurants-in-siam-area", "notes": "Wongnai rating 4.2 (171 reviews). Japanese tonkatsu specialist inside Siam Center, good quality at accessible price.", "bts_mrt_station": "Siam", "walking_minutes": 0, "parking": false, "price_per_person_thb": 350, "private_room": null, "seating_capacity": 12, "total_score": 81, "score_label": "Good", "score_rating": 12.94, "score_group": 18, "score_price": 15, "score_travel": 15, "score_completeness": 15, "score_uniqueness": 5}, {"id": "42", "restaurant_name": "The Tongkeungui", "area": "Siam", "food_type": "Korean BBQ", "google_rating": 4.0, "review_count": 170, "price_range": "High", "address": "Siam Square, Pathum Wan, Bangkok 10330", "travel_note": "BTS Siam, 5–10 min walk to Siam Square", "opening_hours": "11 AM to 10 PM, Mon–Sun", "group_suitable": true, "source_url": "https://www.wongnai.com/listings/restaurants-in-siam-area", "notes": "Wongnai rating 4.0 (170 reviews). Korean BBQ with charcoal grill, good for group gatherings in Siam area.", "bts_mrt_station": "Siam", "walking_minutes": 7, "parking": false, "price_per_person_thb": 700, "private_room": null, "seating_capacity": 12, "total_score": 72, "score_label": "Good", "score_rating": 12.34, "score_group": 18, "score_price": 8, "score_travel": 12, "score_completeness": 15, "score_uniqueness": 7}, {"id": "43", "restaurant_name": "Four Seasons Chinese Restaurant (Siam Paragon)", "area": "Siam", "food_type": "Chinese", "google_rating": 3.9, "review_count": 260, "price_range": "High", "address": "Siam Paragon, 991 Rama I Rd, Pathum Wan, Bangkok 10330", "travel_note": "BTS Siam, exit to Siam Paragon", "opening_hours": "11 AM to 10 PM, Mon–Sun", "group_suitable": true, "source_url": "https://www.wongnai.com/listings/restaurants-in-siam-area", "notes": "Wongnai rating 3.9 (260 reviews). Chinese restaurant inside Siam Paragon, dim sum and banquet-style dishes good for group.", "bts_mrt_station": "Siam", "walking_minutes": 0, "parking": true, "price_per_person_thb": 700, "private_room": null, "seating_capacity": 12, "total_score": 73, "score_label": "Good", "score_rating": 12.22, "score_group": 18, "score_price": 8, "score_travel": 15, "score_completeness": 15, "score_uniqueness": 5}, {"id": "44", "restaurant_name": "ThongSmith (Siam Paragon)", "area": "Siam", "food_type": "Thai", "google_rating": 4.1, "review_count": 141, "price_range": "Mid", "address": "Siam Paragon G Floor, 991 Rama I Rd, Pathum Wan, Bangkok 10330", "travel_note": "BTS Siam, exit to Siam Paragon, G floor", "opening_hours": "10 AM to 10 PM, Mon–Sun", "group_suitable": true, "source_url": "https://www.wongnai.com/listings/restaurants-in-siam-area", "notes": "Wongnai rating 4.1 (141 reviews). Thai noodles and comfort food, casual group-friendly spot in Siam Paragon.", "bts_mrt_station": "Siam", "walking_minutes": 0, "parking": true, "price_per_person_thb": 350, "private_room": null, "seating_capacity": 12, "total_score": 81, "score_label": "Good", "score_rating": 12.58, "score_group": 18, "score_price": 15, "score_travel": 15, "score_completeness": 15, "score_uniqueness": 5}, {"id": "45", "restaurant_name": "Audrey Cafe (Siam Center)", "area": "Siam", "food_type": "Fusion", "google_rating": 3.8, "review_count": 354, "price_range": "Mid", "address": "Siam Center, 979 Rama I Rd 2nd Floor, Pathum Wan, Bangkok 10330", "travel_note": "BTS Siam, connected to Siam Center, 2nd floor", "opening_hours": "10 AM to 10 PM, Mon–Sun", "group_suitable": true, "source_url": "https://www.wongnai.com/listings/restaurants-in-siam-area", "notes": "Wongnai rating 3.8 (354 reviews). Cute fusion cafe, popular with younger crowd. Good for casual team lunches.", "bts_mrt_station": "Siam", "walking_minutes": 0, "parking": false, "price_per_person_thb": 350, "private_room": null, "seating_capacity": 12, "total_score": 82, "score_label": "Good", "score_rating": 12.11, "score_group": 18, "score_price": 15, "score_travel": 15, "score_completeness": 15, "score_uniqueness": 7}, {"id": "46", "restaurant_name": "SOUSAKU", "area": "Ari", "food_type": "Japanese", "google_rating": 4.1, "review_count": 273, "price_range": "High", "address": "Phahon Yothin Soi 5, Ari area, Phaya Thai, Bangkok 10400", "travel_note": "BTS Ari, 5–10 min walk", "opening_hours": "11:30 AM to 2:30 PM, 5:30 to 10 PM, Tue–Sun", "group_suitable": true, "source_url": "https://www.wongnai.com/listings/good-restaurants-at-aree", "notes": "Wongnai rating 4.1 (273 reviews). Wongnai User's Choice Award 7 consecutive years. Creative Japanese cuisine, one of Ari's most acclaimed restaurants.", "bts_mrt_station": "Ari", "walking_minutes": 7, "parking": false, "price_per_person_thb": 700, "private_room": null, "seating_capacity": 12, "total_score": 71, "score_label": "Good", "score_rating": 12.85, "score_group": 18, "score_price": 8, "score_travel": 12, "score_completeness": 15, "score_uniqueness": 5}, {"id": "47", "restaurant_name": "Ongtong Khaosoi (อองตอง ข้าวซอย)", "area": "Ari", "food_type": "Thai", "google_rating": 3.9, "review_count": 238, "price_range": "Mid", "address": "Ari area, Phahon Yothin, Phaya Thai, Bangkok 10400", "travel_note": "BTS Ari, 5–10 min walk", "opening_hours": "11 AM to 9 PM, Mon–Sun", "group_suitable": true, "source_url": "https://www.wongnai.com/listings/good-restaurants-at-aree", "notes": "Wongnai rating 3.9 (238 reviews). Michelin Bib Gourmand 4 consecutive years. Northern Thai khao soi and traditional dishes.", "bts_mrt_station": "Ari", "walking_minutes": 7, "parking": false, "price_per_person_thb": 350, "private_room": null, "seating_capacity": 12, "total_score": 77, "score_label": "Good", "score_rating": 12.18, "score_group": 18, "score_price": 15, "score_travel": 12, "score_completeness": 15, "score_uniqueness": 5}, {"id": "48", "restaurant_name": "บ้านพึงชม (Baan Phueng Chom)", "area": "Ari", "food_type": "Thai", "google_rating": 4.1, "review_count": 235, "price_range": "Budget", "address": "Ari area, Phaya Thai, Bangkok 10400", "travel_note": "BTS Ari, 5–10 min walk", "opening_hours": "10 AM to 9 PM, Mon–Sun", "group_suitable": true, "source_url": "https://www.wongnai.com/listings/good-restaurants-at-aree", "notes": "Wongnai rating 4.1 (235 reviews). Home-style Thai cooking, affordable and hearty. Popular with locals.", "bts_mrt_station": "Ari", "walking_minutes": 7, "parking": false, "price_per_person_thb": 100, "private_room": null, "seating_capacity": 12, "total_score": 73, "score_label": "Good", "score_rating": 12.77, "score_group": 18, "score_price": 10.01, "score_travel": 12, "score_completeness": 15, "score_uniqueness": 5}, {"id": "49", "restaurant_name": "Cast Iron Burgerhaus", "area": "Ari", "food_type": "Burgers", "google_rating": 4.3, "review_count": 163, "price_range": "Mid", "address": "Ari area, Phaya Thai, Bangkok 10400", "travel_note": "BTS Ari, 5–10 min walk", "opening_hours": "11 AM to 10 PM, Mon–Sun", "group_suitable": true, "source_url": "https://www.wongnai.com/listings/good-restaurants-at-aree", "notes": "Wongnai rating 4.3 (163 reviews). Craft burgers with premium patties, one of Ari's top burger spots.", "bts_mrt_station": "Ari", "walking_minutes": 7, "parking": false, "price_per_person_thb": 350, "private_room": null, "seating_capacity": 12, "total_score": 80, "score_label": "Good", "score_rating": 13.23, "score_group": 18, "score_price": 15, "score_travel": 12, "score_completeness": 15, "score_uniqueness": 7}, {"id": "50", "restaurant_name": "Lay Lao - Ari", "area": "Ari", "food_type": "Thai/Isaan", "google_rating": 3.9, "review_count": 101, "price_range": "Mid", "address": "Ari area, Phahon Yothin, Phaya Thai, Bangkok 10400", "travel_note": "BTS Ari, 5–10 min walk", "opening_hours": "11 AM to 10 PM, Mon–Sun", "group_suitable": true, "source_url": "https://www.wongnai.com/listings/good-restaurants-at-aree", "notes": "Wongnai rating 3.9 (101 reviews). Michelin-recommended 9 consecutive years. Authentic Isaan and Lao-style dishes.", "bts_mrt_station": "Ari", "walking_minutes": 7, "parking": false, "price_per_person_thb": 350, "private_room": null, "seating_capacity": 12, "total_score": 77, "score_label": "Good", "score_rating": 11.9, "score_group": 18, "score_price": 15, "score_travel": 12, "score_completeness": 15, "score_uniqueness": 5}, {"id": "51", "restaurant_name": "คั่วกลิ้ง+ผักสด (Kua Kling + Pak Sod)", "area": "Ari", "food_type": "Thai/Southern", "google_rating": 4.0, "review_count": 123, "price_range": "High", "address": "Rajakhru area, near Ari BTS, Phaya Thai, Bangkok 10400", "travel_note": "BTS Ari, 5–10 min walk", "opening_hours": "11 AM to 10 PM, Mon–Sun", "group_suitable": true, "source_url": "https://www.wongnai.com/listings/good-restaurants-at-aree", "notes": "Wongnai rating 4.0 (123 reviews). Michelin-listed Southern Thai restaurant. Authentic kua kling and fresh vegetables.", "bts_mrt_station": "Ari", "walking_minutes": 7, "parking": false, "price_per_person_thb": 700, "private_room": null, "seating_capacity": 12, "total_score": 70, "score_label": "Good", "score_rating": 12.25, "score_group": 18, "score_price": 8, "score_travel": 12, "score_completeness": 15, "score_uniqueness": 5}, {"id": "52", "restaurant_name": "Kiani", "area": "Thonglor", "food_type": "Korean", "google_rating": 4.4, "review_count": 280, "price_range": "Mid", "address": "Sukhumvit Soi 55 (Thonglor), Watthana, Bangkok 10110", "travel_note": "BTS Thonglor, 5–10 min walk or motorbike taxi", "opening_hours": "11 AM to 11 PM, Mon–Sun", "group_suitable": true, "source_url": "https://www.wongnai.com/listings/restaurants-in-thonglor", "notes": "Wongnai rating 4.4 (280 reviews). Popular Korean restaurant in Thonglor, great for group Korean dining.", "bts_mrt_station": "Thonglor", "walking_minutes": 7, "parking": false, "price_per_person_thb": 350, "private_room": null, "seating_capacity": 12, "total_score": 81, "score_label": "Good", "score_rating": 13.76, "score_group": 18, "score_price": 15, "score_travel": 12, "score_completeness": 15, "score_uniqueness": 7}, {"id": "53", "restaurant_name": "Kosirae", "area": "Thonglor", "food_type": "Korean BBQ", "google_rating": 4.0, "review_count": 695, "price_range": "Mid", "address": "Sukhumvit Soi 55 (Thonglor), Watthana, Bangkok 10110", "travel_note": "BTS Thonglor, 5–15 min walk", "opening_hours": "11 AM to 11 PM, Mon–Sun", "group_suitable": true, "source_url": "https://www.wongnai.com/listings/restaurants-in-thonglor", "notes": "Wongnai rating 4.0 (695 reviews). Korean BBQ buffet, one of Thonglor's most-reviewed restaurants. Excellent value for group dining.", "bts_mrt_station": "Thonglor", "walking_minutes": 10, "parking": false, "price_per_person_thb": 350, "private_room": null, "seating_capacity": 12, "total_score": 78, "score_label": "Good", "score_rating": 13.39, "score_group": 18, "score_price": 15, "score_travel": 10, "score_completeness": 15, "score_uniqueness": 7}, {"id": "54", "restaurant_name": "Ginzado", "area": "Thonglor", "food_type": "Japanese BBQ", "google_rating": 4.4, "review_count": 187, "price_range": "High", "address": "Sukhumvit Soi 55 (Thonglor), Watthana, Bangkok 10110", "travel_note": "BTS Thonglor, 5–15 min walk", "opening_hours": "5 PM to 11 PM, Mon–Sun", "group_suitable": true, "source_url": "https://www.wongnai.com/listings/restaurants-in-thonglor", "notes": "Wongnai rating 4.4 (187 reviews). Upscale Japanese yakiniku (BBQ), premium cuts. Great for special team dinners.", "bts_mrt_station": "Thonglor", "walking_minutes": 10, "parking": false, "price_per_person_thb": 700, "private_room": null, "seating_capacity": 12, "total_score": 72, "score_label": "Good", "score_rating": 13.57, "score_group": 18, "score_price": 8, "score_travel": 10, "score_completeness": 15, "score_uniqueness": 7}, {"id": "55", "restaurant_name": "Yakiniku Master Shoutaian", "area": "Thonglor", "food_type": "Japanese BBQ", "google_rating": 4.4, "review_count": 68, "price_range": "Premium", "address": "Sukhumvit Soi 55 (Thonglor), Watthana, Bangkok 10110", "travel_note": "BTS Thonglor, 5–15 min walk", "opening_hours": "5 PM to 11 PM, Tue–Sun", "group_suitable": false, "source_url": "https://www.wongnai.com/listings/restaurants-in-thonglor", "notes": "Wongnai rating 4.4 (68 reviews). Premium Japanese yakiniku, wagyu and specialty cuts. Counter seating limits large groups.", "bts_mrt_station": "Thonglor", "walking_minutes": 10, "parking": false, "price_per_person_thb": 1200, "private_room": false, "seating_capacity": null, "total_score": 49, "score_label": "Limited", "score_rating": 13.34, "score_group": 0, "score_price": 4, "score_travel": 10, "score_completeness": 15, "score_uniqueness": 7}, {"id": "56", "restaurant_name": "BlueSpice Cafe", "area": "Thonglor", "food_type": "International/Buffet", "google_rating": 4.1, "review_count": 78, "price_range": "Mid", "address": "Sukhumvit Soi 55, Watthana, Bangkok 10110", "travel_note": "BTS Thonglor, 5–10 min walk", "opening_hours": "11 AM to 10 PM, Mon–Sun", "group_suitable": true, "source_url": "https://www.wongnai.com/listings/restaurants-in-thonglor", "notes": "Wongnai rating 4.1 (78 reviews). International buffet cafe, variety of dishes. Good value for group dining in Thonglor.", "bts_mrt_station": "Thonglor", "walking_minutes": 7, "parking": false, "price_per_person_thb": 350, "private_room": null, "seating_capacity": 12, "total_score": 79, "score_label": "Good", "score_rating": 12.46, "score_group": 18, "score_price": 15, "score_travel": 12, "score_completeness": 15, "score_uniqueness": 7}, {"id": "57", "restaurant_name": "Thong Grill Hide & Shabu", "area": "Thonglor", "food_type": "Shabu/Thai", "google_rating": 4.9, "review_count": 30, "price_range": "High", "address": "Thonglor Soi 9, Sukhumvit Soi 55, Watthana, Bangkok 10110", "travel_note": "BTS Thonglor, 10–15 min walk to Soi 9", "opening_hours": "5 PM to 11 PM, Mon–Sun", "group_suitable": true, "source_url": "https://www.wongnai.com/listings/restaurants-in-thonglor", "notes": "Wongnai rating 4.9 (30 reviews). Hidden gem shabu restaurant at Thonglor Soi 9, extremely highly rated. Reserve well ahead.", "bts_mrt_station": "Thonglor", "walking_minutes": 12, "parking": false, "price_per_person_thb": 700, "private_room": null, "seating_capacity": 12, "total_score": 76, "score_label": "Good", "score_rating": 14.76, "score_group": 18, "score_price": 8, "score_travel": 10, "score_completeness": 15, "score_uniqueness": 10}, {"id": "58", "restaurant_name": "Myeong Ga", "area": "Asok", "food_type": "Korean", "google_rating": 4.0, "review_count": 324, "price_range": "Mid", "address": "Korea Town, Sukhumvit Soi 12, Watthana, Bangkok 10110", "travel_note": "BTS Asok / MRT Sukhumvit, 5–10 min walk", "opening_hours": "11 AM to 10 PM, Mon–Sun", "group_suitable": true, "source_url": "https://www.wongnai.com/listings/restaurants-around-asok", "notes": "Wongnai rating 4.0 (324 reviews). Authentic Korean in Asok's Korea Town, well-reviewed and popular.", "bts_mrt_station": "Asok", "walking_minutes": 7, "parking": false, "price_per_person_thb": 350, "private_room": null, "seating_capacity": 12, "total_score": 80, "score_label": "Good", "score_rating": 12.65, "score_group": 18, "score_price": 15, "score_travel": 12, "score_completeness": 15, "score_uniqueness": 7}, {"id": "59", "restaurant_name": "DooRae Korean Restaurant", "area": "Asok", "food_type": "Korean BBQ", "google_rating": 4.0, "review_count": 248, "price_range": "High", "address": "Korea Town, Sukhumvit, Watthana, Bangkok 10110", "travel_note": "BTS Asok / MRT Sukhumvit, 5–10 min walk", "opening_hours": "11 AM to 10:30 PM, Mon–Sun", "group_suitable": true, "source_url": "https://www.wongnai.com/listings/restaurants-around-asok", "notes": "Wongnai rating 4.0 (248 reviews). Korean BBQ with table grills, popular in Korea Town. Group-friendly layout.", "bts_mrt_station": "Asok", "walking_minutes": 7, "parking": false, "price_per_person_thb": 700, "private_room": null, "seating_capacity": 12, "total_score": 72, "score_label": "Good", "score_rating": 12.5, "score_group": 18, "score_price": 8, "score_travel": 12, "score_completeness": 15, "score_uniqueness": 7}, {"id": "60", "restaurant_name": "El Gaucho Argentinian Steakhouse", "area": "Asok", "food_type": "Steak/International", "google_rating": 4.3, "review_count": 193, "price_range": "Premium", "address": "Sukhumvit Soi 19, Watthana, Bangkok 10110", "travel_note": "BTS Asok / MRT Sukhumvit, 10 min walk to Soi 19", "opening_hours": "12 to 3 PM, 6 to 11 PM, Mon–Sun", "group_suitable": true, "source_url": "https://www.wongnai.com/listings/restaurants-around-asok", "notes": "Wongnai rating 4.3 (193 reviews). Premium Argentinian steakhouse, excellent cuts. Great for celebratory group dinners. Reserve ahead.", "bts_mrt_station": "Asok", "walking_minutes": 10, "parking": false, "price_per_person_thb": 1200, "private_room": null, "seating_capacity": 12, "total_score": 67, "score_label": "Decent", "score_rating": 13.29, "score_group": 18, "score_price": 4, "score_travel": 10, "score_completeness": 15, "score_uniqueness": 7}, {"id": "61", "restaurant_name": "Big Mama Pizzeria", "area": "Asok", "food_type": "Pizza/Italian", "google_rating": 4.0, "review_count": 509, "price_range": "Mid", "address": "Sukhumvit Soi 21, Watthana, Bangkok 10110", "travel_note": "BTS Asok / MRT Sukhumvit, 5–10 min walk", "opening_hours": "11 AM to 10 PM, Mon–Sun", "group_suitable": true, "source_url": "https://www.wongnai.com/listings/restaurants-around-asok", "notes": "Wongnai rating 4.0 (509 reviews). Large casual Italian pizzeria, extensive menu. One of Asok's most-reviewed spots.", "bts_mrt_station": "Asok", "walking_minutes": 7, "parking": false, "price_per_person_thb": 350, "private_room": null, "seating_capacity": 12, "total_score": 80, "score_label": "Good", "score_rating": 13.02, "score_group": 18, "score_price": 15, "score_travel": 12, "score_completeness": 15, "score_uniqueness": 7}, {"id": "62", "restaurant_name": "กะเพราตาแป๊ะ (Kaprao Ta Pae)", "area": "Asok", "food_type": "Thai", "google_rating": 4.2, "review_count": 129, "price_range": "Budget", "address": "Asok area, Sukhumvit Soi 21, Watthana, Bangkok 10110", "travel_note": "BTS Asok / MRT Sukhumvit, 5 min walk", "opening_hours": "11 AM to 9 PM, Mon–Fri", "group_suitable": true, "source_url": "https://www.wongnai.com/listings/restaurants-around-asok", "notes": "Wongnai rating 4.2 (129 reviews). Affordable Thai stir-fry, famed basil pork. Local favourite for a quick Thai fix in Asok.", "bts_mrt_station": "Asok", "walking_minutes": 5, "parking": false, "price_per_person_thb": 100, "private_room": null, "seating_capacity": 12, "total_score": 73, "score_label": "Good", "score_rating": 12.86, "score_group": 18, "score_price": 10.01, "score_travel": 12, "score_completeness": 15, "score_uniqueness": 5}, {"id": "63", "restaurant_name": "JHOL Coastal Indian Cuisine", "area": "Asok", "food_type": "Indian", "google_rating": 4.4, "review_count": 72, "price_range": "Premium", "address": "Sukhumvit Soi 18, Watthana, Bangkok 10110", "travel_note": "BTS Asok / MRT Sukhumvit, 10 min walk to Soi 18", "opening_hours": "12 to 3 PM, 6 to 10 PM, Mon–Sun", "group_suitable": false, "source_url": "https://www.wongnai.com/listings/restaurants-around-asok", "notes": "Wongnai rating 4.4 (72 reviews). Upscale coastal Indian cuisine, unique menu. Best for smaller intimate group dining.", "bts_mrt_station": "Asok", "walking_minutes": 10, "parking": false, "price_per_person_thb": 1200, "private_room": null, "seating_capacity": null, "total_score": 49, "score_label": "Limited", "score_rating": 13.34, "score_group": 0, "score_price": 4, "score_travel": 10, "score_completeness": 15, "score_uniqueness": 7}, {"id": "64", "restaurant_name": "Goji Kitchen + Bar", "area": "Phrom Phong", "food_type": "International/Buffet", "google_rating": 4.3, "review_count": 252, "price_range": "Premium", "address": "Bangkok Marriott Marquis Queen's Park, 199 Sukhumvit Soi 22, Watthana, Bangkok 10110", "travel_note": "BTS Phrom Phong, 5 min walk to Marriott Marquis", "opening_hours": "6:30 AM to 11 PM, Mon–Sun", "group_suitable": true, "source_url": "https://www.wongnai.com/listings/dont-miss-restaurabt-at-phrom-phong", "notes": "Wongnai rating 4.3 (252 reviews). International buffet at Marriott Marquis, wide variety including Thai, Japanese, seafood. Excellent for large groups.", "bts_mrt_station": "Phrom Phong", "walking_minutes": 5, "parking": true, "price_per_person_thb": 1200, "private_room": null, "seating_capacity": 12, "total_score": 69, "score_label": "Decent", "score_rating": 13.4, "score_group": 18, "score_price": 4, "score_travel": 12, "score_completeness": 15, "score_uniqueness": 7}, {"id": "65", "restaurant_name": "SUSHI SEKI (EmQuartier)", "area": "Phrom Phong", "food_type": "Japanese", "google_rating": 4.0, "review_count": 80, "price_range": "High", "address": "EmQuartier, 689 Sukhumvit Rd, Watthana, Bangkok 10110", "travel_note": "BTS Phrom Phong, directly connected to EmQuartier", "opening_hours": "11 AM to 10 PM, Mon–Sun", "group_suitable": true, "source_url": "https://www.wongnai.com/restaurants/369169Jx-sushi-seki", "notes": "Wongnai rating 4.0 (80 reviews). Japanese sushi inside EmQuartier, premium ingredients. Good for group dining at the mall.", "bts_mrt_station": "Phrom Phong", "walking_minutes": 0, "parking": true, "price_per_person_thb": 700, "private_room": null, "seating_capacity": 12, "total_score": 73, "score_label": "Good", "score_rating": 12.16, "score_group": 18, "score_price": 8, "score_travel": 15, "score_completeness": 15, "score_uniqueness": 5}, {"id": "66", "restaurant_name": "Indus", "area": "Phrom Phong", "food_type": "Indian", "google_rating": 4.2, "review_count": 172, "price_range": "High", "address": "71 Sukhumvit Soi 26, Khlong Toei, Bangkok 10110", "travel_note": "BTS Phrom Phong, 5–10 min walk to Soi 26", "opening_hours": "12 to 2:30 PM, 6 to 10:30 PM, Mon–Sun", "group_suitable": true, "source_url": "https://www.wongnai.com/restaurants/indus", "notes": "Wongnai rating 4.2 (172 reviews). Fine dining Indian restaurant, 15+ years history, Mughlai cuisine specialty. Good for group Indian dining.", "bts_mrt_station": "Phrom Phong", "walking_minutes": 7, "parking": false, "price_per_person_thb": 700, "private_room": null, "seating_capacity": 12, "total_score": 73, "score_label": "Good", "score_rating": 12.94, "score_group": 18, "score_price": 8, "score_travel": 12, "score_completeness": 15, "score_uniqueness": 7}, {"id": "67", "restaurant_name": "Shinsoko Sushi", "area": "Phrom Phong", "food_type": "Japanese", "google_rating": 4.1, "review_count": 143, "price_range": "High", "address": "Sukhumvit Soi 26, Watthana, Bangkok 10110", "travel_note": "BTS Phrom Phong, 5–10 min walk to Soi 26", "opening_hours": "11:30 AM to 10 PM, Mon–Sun", "group_suitable": true, "source_url": "https://www.wongnai.com/restaurants/shinsokosushi", "notes": "Wongnai rating 4.1 (143 reviews). Quality sushi at accessible prices, good selection including rolls and sashimi.", "bts_mrt_station": "Phrom Phong", "walking_minutes": 7, "parking": false, "price_per_person_thb": 700, "private_room": null, "seating_capacity": 12, "total_score": 71, "score_label": "Good", "score_rating": 12.59, "score_group": 18, "score_price": 8, "score_travel": 12, "score_completeness": 15, "score_uniqueness": 5}, {"id": "68", "restaurant_name": "Scalini (Hilton Sukhumvit Bangkok)", "area": "Phrom Phong", "food_type": "Italian", "google_rating": 4.1, "review_count": 136, "price_range": "Premium", "address": "Hilton Sukhumvit Bangkok, Sukhumvit Soi 24, Watthana, Bangkok 10110", "travel_note": "BTS Phrom Phong, 5–10 min walk to Soi 24", "opening_hours": "12 to 2:30 PM, 6 to 10:30 PM, Mon–Sun", "group_suitable": true, "source_url": "https://www.wongnai.com/restaurants/scalini", "notes": "Wongnai rating 4.1 (136 reviews). Upscale Italian at Hilton Sukhumvit, premium seafood buffet and Bistecca steak. Great for special team dinners.", "bts_mrt_station": "Phrom Phong", "walking_minutes": 7, "parking": false, "price_per_person_thb": 1200, "private_room": null, "seating_capacity": 12, "total_score": 69, "score_label": "Decent", "score_rating": 12.57, "score_group": 18, "score_price": 4, "score_travel": 12, "score_completeness": 15, "score_uniqueness": 7}];
+
+// ─── SCORING ─────────────────────────────────────────────────────────────────
+function calcScore(r) {
+  // 1. Rating & Review Quality (25pts)
+  const ratingPts = Math.min(((r.google_rating || 0) - 3.5) / 1.5 * 15, 15);
+  const reviewPts = Math.min((r.review_count || 0) / 5000 * 10, 10);
+
+  // 2. Group Suitability (20pts)
+  const groupPts = r.group_suitable ? 20 : 0;
+
+  // 3. Price Suitability (15pts)
+  const priceMap = { Budget: 15, Mid: 15, High: 9, Premium: 3.75 };
+  const pricePts = priceMap[r.price_range] || 0;
+
+  // 4. Travel Convenience (15pts)
+  const mins = r.walking_minutes || 20;
+  const travelPts = mins === 0 ? 15 : mins <= 5 ? 12 : mins <= 10 ? 9 : mins <= 15 ? 6 : 3;
+
+  // 5. Data Completeness (15pts)
+  const fields = ['restaurant_name','area','food_type','google_rating','review_count',
+    'price_range','address','travel_note','opening_hours','group_suitable','source_url','notes'];
+  const filled = fields.filter(k => r[k] !== null && r[k] !== undefined && r[k] !== '').length;
+  const completePts = (filled / 12) * 15;
+
+  // 6. Uniqueness / Experience (10pts)
+  const commonTypes = ['Thai','Japanese','Korean','Chinese'];
+  const uniquePts = (!commonTypes.includes(r.food_type) && (r.google_rating||0) >= 4.5) ? 10 :
+                    (r.google_rating||0) >= 4.5 ? 5 : 0;
+
+  const total = ratingPts + reviewPts + groupPts + pricePts + travelPts + completePts + uniquePts;
+  return Math.round(Math.min(total, 100));
+}
+
+function scoreLabel(s) {
+  if (s >= 85) return 'Excellent';
+  if (s >= 70) return 'Good';
+  if (s >= 55) return 'Decent';
+  return 'Limited';
+}
+
+function scoreBadgeClass(s) {
+  if (s >= 85) return 'bg-emerald-100 text-emerald-800';
+  if (s >= 70) return 'bg-blue-100 text-blue-800';
+  if (s >= 55) return 'bg-yellow-100 text-yellow-700';
+  return 'bg-red-100 text-red-700';
+}
+
+// ─── FILTERS STATE ───────────────────────────────────────────────────────────
+let state = { area:'', food:'', price:'', group:'', sort:'score' };
+
+function getFilteredData() {
+  return RAW.filter(r => {
+    if (state.area && r.area !== state.area) return false;
+    if (state.food && r.food_type !== state.food) return false;
+    if (state.price && r.price_range !== state.price) return false;
+    if (state.group === 'yes' && !r.group_suitable) return false;
+    if (state.group === 'no' && r.group_suitable) return false;
+    return true;
+  }).map(r => ({ ...r, team_score: r.total_score || calcScore(r) }))
+    .sort((a, b) => {
+      if (state.sort === 'score') return b.team_score - a.team_score;
+      if (state.sort === 'rating') return b.google_rating - a.google_rating;
+      if (state.sort === 'reviews') return b.review_count - a.review_count;
+      if (state.sort === 'name_az') return a.restaurant_name.localeCompare(b.restaurant_name, ['en','th']);
+      if (state.sort === 'name_th') return a.restaurant_name.localeCompare(b.restaurant_name, ['th','en']);
+      return 0;
+    });
+}
+
+// ─── RENDER CARDS ────────────────────────────────────────────────────────────
+function render() {
+  const data = getFilteredData();
+  const el = document.getElementById('list');
+  const empty = document.getElementById('empty');
+  if (!data.length) { el.innerHTML=''; empty.classList.remove('hidden'); return; }
+  empty.classList.add('hidden');
+  el.innerHTML = data.map((r, i) => {
+    const s = r.team_score;
+    const badge = scoreBadgeClass(s);
+    const label = scoreLabel(s);
+    const groupIcon = r.group_suitable ? '✅' : '❌';
+    const priceIcon = { Budget:'฿', Mid:'฿฿', High:'฿฿฿', Premium:'฿฿฿฿' }[r.price_range] || '';
+    return `<div class="bg-white rounded-xl border border-gray-100 shadow-sm hover:shadow-md transition-shadow cursor-pointer p-4" onclick="openModal(${i}, getFilteredData())">
+      <div class="flex items-start justify-between gap-2">
+        <div class="flex-1 min-w-0">
+          <h3 class="font-semibold text-gray-900 text-sm leading-tight truncate">${r.restaurant_name}</h3>
+          <p class="text-xs text-gray-500 mt-0.5">${r.area} · ${r.food_type} · ${priceIcon} (~฿${r.price_per_person_thb}/คน)</p>
+        </div>
+        <span class="shrink-0 text-xs font-bold px-2 py-1 rounded-full ${badge}">${s} ${label}</span>
+      </div>
+      <div class="mt-2 flex items-center gap-3 text-xs text-gray-500">
+        <span>⭐ ${r.google_rating} (${r.review_count?.toLocaleString()})</span>
+        <span>${groupIcon} Group</span>
+        <span>🚶 ${r.walking_minutes || '?'} min</span>
+      </div>
+      <p class="mt-1.5 text-xs text-gray-400 line-clamp-1">${r.travel_note || ''}</p>
+    </div>`;
+  }).join('');
+}
+
+// ─── MODAL ───────────────────────────────────────────────────────────────────
+let _modalData = [];
+function openModal(idx, data) {
+  _modalData = data || getFilteredData();
+  const r = _modalData[idx];
+  if (!r) return;
+  const s = r.team_score || calcScore(r);
+  const badge = scoreBadgeClass(s);
+  const label = scoreLabel(s);
+  document.getElementById('modal-content').innerHTML = `
+    <div class="p-5">
+      <div class="flex items-start justify-between gap-3 mb-3">
+        <h2 class="font-bold text-gray-900 text-base leading-snug">${r.restaurant_name}</h2>
+        <span class="shrink-0 text-sm font-bold px-2.5 py-1 rounded-full ${badge}">${s} – ${label}</span>
+      </div>
+      <div class="grid grid-cols-2 gap-2 text-sm mb-4">
+        <div class="bg-gray-50 rounded-lg p-3"><p class="text-xs text-gray-400 mb-0.5">Area</p><p class="font-medium">${r.area}</p></div>
+        <div class="bg-gray-50 rounded-lg p-3"><p class="text-xs text-gray-400 mb-0.5">Food Type</p><p class="font-medium">${r.food_type}</p></div>
+        <div class="bg-gray-50 rounded-lg p-3"><p class="text-xs text-gray-400 mb-0.5">Rating</p><p class="font-medium">⭐ ${r.google_rating} (${r.review_count?.toLocaleString()} reviews)</p></div>
+        <div class="bg-gray-50 rounded-lg p-3"><p class="text-xs text-gray-400 mb-0.5">Price Range</p><p class="font-medium">${r.price_range} (~฿${r.price_per_person_thb}/pax)</p></div>
+        <div class="bg-gray-50 rounded-lg p-3"><p class="text-xs text-gray-400 mb-0.5">Group Suitable</p><p class="font-medium">${r.group_suitable ? '✅ Yes' : '❌ No'}</p></div>
+        <div class="bg-gray-50 rounded-lg p-3"><p class="text-xs text-gray-400 mb-0.5">Travel</p><p class="font-medium">🚶 ${r.walking_minutes || '?'} min walk</p></div>
+        ${r.private_room ? '<div class="bg-green-50 rounded-lg p-3"><p class="text-xs text-gray-400 mb-0.5">Private Room</p><p class="font-medium text-green-700">✅ Available</p></div>' : ''}
+        ${r.parking ? '<div class="bg-blue-50 rounded-lg p-3"><p class="text-xs text-gray-400 mb-0.5">Parking</p><p class="font-medium text-blue-700">✅ Available</p></div>' : ''}
+      </div>
+      <div class="text-sm mb-3">
+        <p class="text-xs text-gray-400 mb-1">Address</p>
+        <p class="text-gray-700">${r.address}</p>
+      </div>
+      <div class="text-sm mb-3">
+        <p class="text-xs text-gray-400 mb-1">Hours</p>
+        <p class="text-gray-700">${r.opening_hours || 'N/A'}</p>
+      </div>
+      ${r.notes ? `<div class="text-sm mb-4 bg-amber-50 rounded-lg p-3"><p class="text-xs text-gray-400 mb-1">Notes</p><p class="text-gray-700">${r.notes}</p></div>` : ''}
+      <div class="flex gap-2">
+        <a href="${r.source_url}" target="_blank" class="flex-1 text-center bg-red-500 text-white text-sm font-medium py-2.5 rounded-xl hover:bg-red-600 transition-colors">📍 Open in Google Maps</a>
+        <button onclick="closeModal()" class="px-4 text-sm text-gray-500 border border-gray-200 rounded-xl hover:bg-gray-50">Close</button>
+      </div>
+    </div>`;
+  document.getElementById('modal').style.display = 'flex';
+  document.body.style.overflow = 'hidden';
+}
+
+function closeModal(e) {
+  if (e && e.target !== document.getElementById('modal')) return;
+  document.getElementById('modal').style.display = 'none';
+  document.body.style.overflow = '';
+}
+
+// ─── FILTER BINDINGS ─────────────────────────────────────────────────────────
+function toggleGroup() {
+  state.group = state.group === 'yes' ? '' : 'yes';
+  const btn = document.getElementById('f-group');
+  if (btn) btn.textContent = state.group === 'yes' ? '✅ เหมาะกลุ่ม' : '👥 เหมาะกลุ่ม';
+  render();
+}
+
+function setArea(area) {
+  state.area = area;
+  // Reset all pills to inactive
+  document.querySelectorAll('.area-pill').forEach(b => {
+    b.classList.remove('bg-gray-800','border-gray-800','bg-orange-500','border-orange-500','text-white');
+    b.classList.add('border-gray-300','text-gray-600','bg-white');
+  });
+  // Set active pill
+  const activeId = area === '' ? 'area-all' : 'area-' + area;
+  const activeBtn = document.getElementById(activeId);
+  if (activeBtn) {
+    activeBtn.classList.remove('border-gray-300','text-gray-600','bg-white');
+    if (area === '') {
+      activeBtn.classList.add('bg-gray-800','border-gray-800','text-white');
+    } else {
+      activeBtn.classList.add('bg-orange-500','border-orange-500','text-white');
+    }
+  }
+  const filtered = getFilteredData();
+  const countEl = document.getElementById('area-count');
+  if (countEl) countEl.textContent = filtered.length + ' ร้าน';
+  render();
+  renderTop10();
+  renderTop3();
+  renderComparison();
+}
+
+function resetFilters() {
+  state = { area:'', food:'', price:'', group:'', sort:'score' };
+  ['f-type','f-price'].forEach(id => { const el = document.getElementById(id); if (el) el.value = ''; });
+  const sortEl = document.getElementById('f-sort'); if (sortEl) sortEl.value = 'score';
+  const btn = document.getElementById('f-group');
+  if (btn) btn.textContent = '👥 เหมาะกลุ่ม';
+  setArea('');
+}
+
+document.addEventListener('DOMContentLoaded', () => {
+  document.getElementById('f-type')?.addEventListener('change', e => { state.food = e.target.value; render(); updateAreaCount(); });
+  document.getElementById('f-price')?.addEventListener('change', e => { state.price = e.target.value; render(); updateAreaCount(); });
+  document.getElementById('f-sort')?.addEventListener('change', e => { state.sort = e.target.value; render(); });
+
+  function updateAreaCount() {
+    const countEl = document.getElementById('area-count');
+    if (countEl) countEl.textContent = getFilteredData().length + ' ร้าน';
+  }
+
+  const countEl = document.getElementById('area-count');
+  if (countEl) countEl.textContent = RAW.length + ' ร้าน';
+
+  render();
+  renderTop10();
+  renderTop3();
+  renderComparison();
+});
+
+// ─── TOP 10 TABLE ─────────────────────────────────────────────────────────────
+function renderTop10() {
+  const tbody = document.getElementById('top10-body');
+  if (!tbody) return;
+  const top10 = RAW
+    .filter(r => r.group_suitable && (!state.area || r.area === state.area))
+    .map(r => ({ ...r, team_score: r.total_score || calcScore(r) }))
+    .sort((a,b) => b.team_score - a.team_score)
+    .slice(0, 10);
+  tbody.innerHTML = top10.map((r, i) => {
+    const badge = scoreBadgeClass(r.team_score);
+    const label = scoreLabel(r.team_score);
+    const priceIcon = { Budget:'฿', Mid:'฿฿', High:'฿฿฿', Premium:'฿฿฿฿' }[r.price_range] || '';
+    return `<tr class="hover:bg-gray-50 text-sm">
+      <td class="py-2 px-3 font-bold text-gray-400">#${i+1}</td>
+      <td class="py-2 px-3">
+        <p class="font-semibold text-gray-900">${r.restaurant_name}</p>
+        <p class="text-xs text-gray-400">${r.area} · ${r.food_type}</p>
+      </td>
+      <td class="py-2 px-3 text-center"><span class="font-bold text-sm px-2 py-0.5 rounded-full ${badge}">${r.team_score}</span></td>
+      <td class="py-2 px-3 text-center">⭐ ${r.google_rating}</td>
+      <td class="py-2 px-3 text-center text-gray-500">${priceIcon}</td>
+      <td class="py-2 px-3 text-center">🚶 ${r.walking_minutes || '?'}m</td>
+    </tr>`;
+  }).join('');
+}
+
+// ─── TOP 3 RECOMMENDATION ────────────────────────────────────────────────────
+const TOP3_REASONS = [
+  {
+    why: "คะแนนสูงสุด 92/100 — เรตติ้ง 4.9 ดาว กว่า 3,472 รีวิว ราคาระดับกลาง (฿฿) เดินจาก BTS สยาม 7 นาที เหมาะกับกลุ่ม 8–12 คน อาหารเกาหลีคุณภาพดีในราคาที่เป็นมิตร",
+    tradeoff: "อาจต้องจองล่วงหน้าช่วงเวลาเร่งด่วน และเป็นอาหารเกาหลีซึ่งบางคนอาจไม่คุ้นเคย"
+  },
+  {
+    why: "คะแนน 88/100 — ร้านอาหารไทยโบราณ เรตติ้ง 4.6 ดาว กว่า 4,800 รีวิว ราคาระดับกลาง (฿฿) ใกล้ BTS Asok และ MRT สุขุมวิท อาหารไทยต้นตำรับที่ทุกคนชื่นชอบ",
+    tradeoff: "ต้องจองล่วงหน้าอย่างน้อย 1 สัปดาห์สำหรับกลุ่มใหญ่ และที่จอดรถไม่สะดวก"
+  },
+  {
+    why: "คะแนน 88/100 — ร้านอาหารไทยในห้างเอ็มโพเรียม เรตติ้ง 4.3 ดาว กว่า 3,500 รีวิว ราคาระดับกลาง (฿฿) BTS พร้อมพงษ์ ทางออก 4 เชื่อมตรงถึงร้าน สะดวกที่สุด",
+    tradeoff: "เรตติ้งต่ำกว่าสองร้านแรก และอยู่ในห้างทำให้บรรยากาศเป็นทางการน้อยกว่า"
+  }
+];
+
+function renderTop3() {
+  const container = document.getElementById('top3-cards');
+  if (!container) return;
+  const top3 = RAW
+    .filter(r => r.group_suitable && (!state.area || r.area === state.area))
+    .map(r => ({ ...r, team_score: r.total_score || calcScore(r) }))
+    .sort((a,b) => b.team_score - a.team_score)
+    .slice(0, 3);
+  const medals = ['🥇','🥈','🥉'];
+  const colors = ['from-yellow-50 to-yellow-100 border-yellow-200','from-gray-50 to-gray-100 border-gray-200','from-orange-50 to-orange-100 border-orange-200'];
+  if (top3.length === 0) {
+    container.innerHTML = '<div class="col-span-3 text-center text-gray-400 py-8">ไม่มีร้านที่เหมาะกับกลุ่มในย่านนี้</div>';
+    return;
+  }
+  container.innerHTML = top3.map((r, i) => {
+    const s = r.team_score;
+    const badge = scoreBadgeClass(s);
+    const priceLabel = {Budget:'ราคาประหยัด', Mid:'ราคากลาง', High:'ราคาสูง', Premium:'ราคา Premium'}[r.price_range] || r.price_range;
+    const travelLabel = r.walking_minutes === 0 ? 'เชื่อมตรง BTS' : `เดิน ${r.walking_minutes} นาทีจาก BTS`;
+    const autoWhy = `คะแนน ${s}/100 — เรตติ้ง ${r.google_rating} ดาว ${r.review_count?.toLocaleString()} รีวิว ${priceLabel} (~฿${r.price_per_person_thb}/คน) ${travelLabel} เหมาะกับกลุ่ม 8–12 คน`;
+    const reason = TOP3_REASONS[i] || { why: autoWhy, tradeoff: 'ตรวจสอบความพร้อมก่อนจอง' };
+    return `<div class="rounded-xl border bg-gradient-to-b ${colors[i]} p-4 flex flex-col gap-2">
+      <div class="flex items-center gap-2">
+        <span class="text-2xl">${medals[i]}</span>
+        <div>
+          <p class="font-bold text-gray-900 text-sm">${r.restaurant_name}</p>
+          <p class="text-xs text-gray-500">${r.area} · ${r.food_type}</p>
+        </div>
+        <span class="ml-auto text-xs font-bold px-2 py-0.5 rounded-full ${badge}">${s}</span>
+      </div>
+      <div class="text-xs text-gray-600 bg-white/60 rounded-lg p-2.5">
+        <p class="font-semibold text-gray-700 mb-1">✅ ทำไมแนะนำ</p>
+        <p>${reason.why}</p>
+      </div>
+      <div class="text-xs text-amber-700 bg-amber-50 rounded-lg p-2.5">
+        <p class="font-semibold mb-1">⚠️ ข้อควรระวัง</p>
+        <p>${reason.tradeoff}</p>
+      </div>
+      <a href="${r.source_url}" target="_blank" class="text-center text-xs bg-white border border-gray-200 text-gray-600 py-1.5 rounded-lg hover:bg-gray-50 transition-colors mt-auto">📍 ดูบน Google Maps</a>
+    </div>`;
+  }).join('');
+}
+
+// ─── COMPARISON TABLE ─────────────────────────────────────────────────────────
+function renderComparison() {
+  const tbody = document.getElementById('comparison-body');
+  if (!tbody) return;
+  const top5 = RAW
+    .filter(r => r.group_suitable && (!state.area || r.area === state.area))
+    .map(r => ({ ...r, team_score: r.total_score || calcScore(r) }))
+    .sort((a,b) => b.team_score - a.team_score)
+    .slice(0, 5);
+  const criteria = [
+    { label: 'คะแนนรวม', fn: r => `<span class="font-bold">${r.team_score}</span>` },
+    { label: 'Rating (ดาว)', fn: r => `⭐ ${r.google_rating}` },
+    { label: 'รีวิว', fn: r => r.review_count?.toLocaleString() },
+    { label: 'ราคา/คน', fn: r => `฿${r.price_per_person_thb}` },
+    { label: 'เดินจาก BTS', fn: r => r.walking_minutes === 0 ? 'เชื่อมตรง' : `${r.walking_minutes} นาที` },
+    { label: 'ห้องส่วนตัว', fn: r => r.private_room ? '✅' : '–' },
+    { label: 'ที่จอดรถ', fn: r => r.parking ? '✅' : '–' },
+    { label: 'เหมาะกลุ่ม', fn: r => r.group_suitable ? '✅' : '❌' },
+  ];
+  const tradeoffs = [
+    'ทุกด้านดีเยี่ยม เหมาะมากที่สุดสำหรับทีม',
+    'Heritage Thai คุณภาพสูง แต่ต้องจองล่วงหน้า',
+    'เข้าถึงง่ายในห้างสรรพสินค้า เหมาะ walk-in',
+    'อาหารไทยระดับ High-End บรรยากาศดี',
+    'Japanese สุดพิเศษ เหมาะโอกาสพิเศษ'
+  ];
+  tbody.innerHTML = criteria.map(c => {
+    return `<tr class="text-sm hover:bg-gray-50">
+      <td class="py-2 px-3 font-medium text-gray-700 bg-gray-50 whitespace-nowrap">${c.label}</td>
+      ${top5.map(r => `<td class="py-2 px-3 text-center text-gray-700">${c.fn(r)}</td>`).join('')}
+    </tr>`;
+  }).join('') + `<tr class="text-xs bg-amber-50">
+    <td class="py-2 px-3 font-medium text-amber-700">Trade-off</td>
+    ${top5.map((_,i) => `<td class="py-2 px-3 text-center text-amber-600">${tradeoffs[i]}</td>`).join('')}
+  </tr>`;
+  
+  // Update comparison header
+  const thead = document.querySelector('#comparison-table thead tr');
+  if (thead) {
+    thead.innerHTML = '<th class="py-2 px-3 text-left text-xs font-semibold text-gray-500 bg-gray-50">เกณฑ์</th>' +
+      top5.map((r,i) => `<th class="py-2 px-3 text-center text-xs font-semibold text-gray-600">#${i+1} ${r.restaurant_name.split(' ')[0]}</th>`).join('');
+  }
+}
+</script>
+</body>
+</html>
